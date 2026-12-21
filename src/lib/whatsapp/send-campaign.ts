@@ -48,8 +48,6 @@ export async function processCampaignSend(campaignId: string): Promise<CampaignS
   }
 
   let sent = 0;
-  let delivered = 0;
-  let read = 0;
   let failed = 0;
 
   for (const msg of pending) {
@@ -69,8 +67,6 @@ export async function processCampaignSend(campaignId: string): Promise<CampaignS
       sent++;
       const roll = Math.random();
       const status = roll > 0.35 ? "READ" : roll > 0.05 ? "DELIVERED" : "SENT";
-      if (status === "DELIVERED" || status === "READ") delivered++;
-      if (status === "READ") read++;
 
       await prisma.whatsAppMessage.update({
         where: { id: msg.id },

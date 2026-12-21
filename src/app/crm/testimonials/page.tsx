@@ -127,36 +127,45 @@ export default function TestimonialsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="gradient-violet relative overflow-hidden rounded-3xl px-6 py-5 text-white sm:px-8">
-        <div className="bg-grid-faint absolute inset-0 opacity-30" />
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e3deff] bg-white px-5 py-4 shadow-sm sm:px-6">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5b45ff] to-[#4338ca] text-white shadow-md shadow-[#5b45ff]/25">
+            <Quote className="h-5 w-5" />
+          </span>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-white/70">CRM · Website</p>
-            <h2 className="text-2xl font-extrabold tracking-tight">Testimonials</h2>
-            <p className="mt-1 text-sm text-white/75">
-              <span className="font-bold text-white">{items.filter((t) => t.published).length}</span> published on homepage
+            <span className="inline-flex rounded-full border border-[#d9d2ff] bg-[#f3f1ff] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#5b45ff]">
+              CRM · Website Social Proof
+            </span>
+            <h1 className="mt-1 text-xl font-extrabold tracking-tight text-[#151236] sm:text-2xl">
+              Client <span className="text-[#5b45ff]">Testimonials</span>
+            </h1>
+            <p className="text-xs font-medium text-[#5f5d7a]">
+              <span className="font-bold text-[#151236] tabular-nums">
+                {items.filter((t) => t.published).length}
+              </span>{" "}
+              published live on homepage
             </p>
           </div>
-          <button
-            onClick={openAdd}
-            className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-violet-700 shadow-lg"
-          >
-            <Plus className="h-4 w-4" /> Add Testimonial
-          </button>
         </div>
+        <button
+          onClick={openAdd}
+          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5b45ff] to-[#4338ca] px-4 py-2 text-xs font-extrabold text-white shadow-md shadow-[#5b45ff]/25 transition hover:brightness-110"
+        >
+          <Plus className="h-4 w-4" /> Add Testimonial
+        </button>
       </div>
 
-      <div className="rounded-2xl border border-amber-100 bg-amber-50/80 px-4 py-3 text-sm text-amber-900">
+      <div className="rounded-2xl border border-[#d9d2ff] bg-[#f8f7ff] px-4 py-3 text-xs font-semibold text-[#4338ca]">
         Published testimonials appear in the homepage carousel. Mark one as <strong>Featured</strong> for priority ordering.
       </div>
 
-      <div className="relative min-w-[200px] rounded-2xl border border-slate-100 bg-white p-3 crm-card">
-        <Search className="absolute left-6 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <div className="relative min-w-[200px] rounded-2xl border border-[#e3deff] bg-white p-3.5 shadow-sm">
+        <Search className="absolute left-6 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5b45ff]" />
         <input
           placeholder="Search name, city..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm outline-none focus:border-violet-400 focus:bg-white"
+          className="h-10 w-full rounded-xl border border-[#e3deff] bg-[#f8f7ff] pl-10 pr-4 text-xs font-medium text-[#151236] outline-none focus:border-[#5b45ff] focus:bg-white"
         />
       </div>
 

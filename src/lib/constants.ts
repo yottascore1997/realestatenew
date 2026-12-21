@@ -1,5 +1,6 @@
 export const CRM_NAV = [
   { label: "Dashboard", href: "/crm", icon: "LayoutDashboard" },
+  { label: "AI Agents Suite", href: "/crm/ai-agents", icon: "Bot" },
   { label: "Lead Management", href: "/crm/leads", icon: "Users" },
   { label: "WhatsApp", href: "/crm/whatsapp", icon: "MessageCircle" },
   { label: "Revenue Management", href: "/crm/finance", icon: "IndianRupee" },

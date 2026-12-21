@@ -6,16 +6,18 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants = {
-  primary: "bg-[#4F6BF5] text-white hover:bg-[#3b52d4] shadow-sm",
-  secondary: "bg-slate-900 text-white hover:bg-slate-800",
-  outline: "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
-  ghost: "text-slate-600 hover:bg-slate-100",
+  primary:
+    "bg-gradient-to-r from-[#5b45ff] to-[#4338ca] text-white shadow-sm shadow-[#5b45ff]/20 hover:brightness-110",
+  secondary: "bg-[#151236] text-white hover:bg-[#241f57]",
+  outline:
+    "border border-[#e3deff] bg-white text-[#151236] hover:border-[#5b45ff] hover:text-[#5b45ff]",
+  ghost: "text-[#5f5d7a] hover:bg-[#f3f1ff] hover:text-[#151236]",
 };
 
 const sizes = {
-  sm: "px-3 py-1.5 text-sm",
-  md: "px-4 py-2 text-sm",
-  lg: "px-6 py-3 text-base",
+  sm: "px-3 py-1.5 text-xs",
+  md: "px-4 py-2 text-xs sm:text-sm",
+  lg: "px-6 py-3 text-sm sm:text-base",
 };
 
 export function Button({
@@ -28,7 +30,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:opacity-50",
+        "inline-flex items-center justify-center gap-2 rounded-xl font-bold transition-all disabled:opacity-50",
         variants[variant],
         sizes[size],
         className

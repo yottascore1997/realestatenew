@@ -3,7 +3,23 @@
 import { useRef, useState, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, MapPin, Sparkles, Wallet, Layers, Calendar, ArrowRight } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  Sparkles,
+  Wallet,
+  Layers,
+  Calendar,
+  ArrowRight,
+  ShieldCheck,
+  Pause,
+  Play,
+  Heart,
+  Share2,
+  Check,
+  FileDown,
+} from "lucide-react";
 import { PLACEHOLDER_LAUNCHES } from "@/lib/website/constants";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +38,8 @@ export type FeaturedLaunch = {
   image?: string | null;
 };
 
+const AUTO_SLIDE_MS = 4500;
+
 function formatCompactPrice(amount: number) {
   if (amount >= 10000000) {
     const cr = amount / 10000000;
@@ -32,189 +50,235 @@ function formatCompactPrice(amount: number) {
 }
 
 function formatLaunchPrice(from?: number | null, to?: number | null) {
-  if (!from) return "Price on Request";
-  if (to && to > from) return `${formatCompactPrice(from)} - ${formatCompactPrice(to)}`;
-  return `${formatCompactPrice(from)} onwards`;
+  if (!from) return "On Request";
+  if (to && to > from) return `${formatCompactPrice(from)} – ${formatCompactPrice(to)}`;
+  return `${formatCompactPrice(from)}+`;
 }
-
 
 function slugFromName(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-function getBuilderLogoStyle(name: string) {
-  const lowercase = name.toLowerCase();
-  if (lowercase.includes("lodha")) {
-    return {
-      font: "font-serif tracking-widest font-black text-[10px]",
-      color: "text-[#8A1A1A] border-[#8A1A1A]/20 bg-[#8A1A1A]/5",
-      text: "LODHA"
-    };
+function getBuilderInitials(name: string) {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
   }
-  if (lowercase.includes("godrej")) {
-    return {
-      font: "font-sans font-extrabold tracking-tight italic text-[10px]",
-      color: "text-[#006838] border-[#006838]/20 bg-[#006838]/5",
-      text: "Godrej"
-    };
-  }
-  if (lowercase.includes("dlf")) {
-    return {
-      font: "font-sans font-black tracking-wide uppercase italic text-[10px]",
-      color: "text-[#003366] border-[#003366]/20 bg-[#003366]/5",
-      text: "DLF"
-    };
-  }
-  if (lowercase.includes("piramal")) {
-    return {
-      font: "font-sans font-semibold tracking-wider uppercase text-[9px]",
-      color: "text-[#a37c24] border-[#a37c24]/20 bg-[#a37c24]/5",
-      text: "PIRAMAL"
-    };
-  }
-  if (lowercase.includes("prestige")) {
-    return {
-      font: "font-serif font-black tracking-wider uppercase text-[9px]",
-      color: "text-[#1d3557] border-[#1d3557]/20 bg-[#1d3557]/5",
-      text: "PRESTIGE"
-    };
-  }
-  if (lowercase.includes("tata")) {
-    return {
-      font: "font-sans font-black tracking-widest uppercase italic text-[10px]",
-      color: "text-[#004B87] border-[#004B87]/20 bg-[#004B87]/5",
-      text: "TATA"
-    };
-  }
-  return {
-    font: "font-sans font-bold tracking-wide uppercase text-[10px]",
-    color: "text-slate-800 border-slate-200 bg-slate-50",
-    text: name.slice(0, 8)
-  };
+  return name.slice(0, 2).toUpperCase() || "TR";
 }
 
-function FeaturedCard({ launch }: { launch: FeaturedLaunch & { builder: string; offer: string; slug: string } }) {
+function FeaturedCard({
+  launch,
+  slideNumber,
+  total,
+}: {
+  launch: FeaturedLaunch & { builder: string; offer: string; slug: string };
+  slideNumber: number;
+  total: number;
+}) {
+  const [saved, setSaved] = useState(false);
+  const [copied, setCopied] = useState(false);
+
   const builder = launch.builder ?? launch.name.split(" ")[0];
   const href = `/launches/${launch.slug}`;
-  const logoStyle = getBuilderLogoStyle(builder);
+  const initials = getBuilderInitials(builder);
+  const priceDisplay = formatLaunchPrice(launch.priceFrom, launch.priceTo);
+  const bhkDisplay = launch.bhk
+    ? launch.bhk.replace(/Apartments|Residences/gi, "").trim()
+    : "2, 3 BHK Homes";
+  const possessionDisplay = launch.possession || "Jun 2027";
+
+  const handleShare = async () => {
+    const url = typeof window !== "undefined" ? `${window.location.origin}${href}` : href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: launch.name, url });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      }
+    } catch {
+      // User cancelled share sheet
+    }
+  };
 
   return (
-    <Link href={href} className="group block">
-      <div className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_8px_32px_rgba(15,23,42,0.06)] ring-1 ring-slate-100 transition-all duration-300 group-hover:shadow-[0_20px_50px_rgba(15,23,42,0.12)] group-hover:ring-violet-200 lg:min-h-[440px] lg:flex-row">
-        {/* Details panel — left on desktop */}
-        <div className="order-2 flex w-full flex-col justify-between bg-gradient-to-br from-white via-slate-50/20 to-violet-50/15 p-5 sm:p-6 lg:order-1 lg:w-[45%] lg:p-7">
-          <div className="min-w-0">
-            {/* Builder Header Card */}
+    <div className="group relative flex flex-col overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-[0_24px_64px_-20px_rgba(15,23,42,0.12)] transition-all duration-300 lg:min-h-[500px] lg:flex-row">
+      {/* Left Details Panel */}
+      <div className="order-2 flex w-full flex-col justify-between bg-white p-6 sm:p-8 lg:order-1 lg:w-[44%] lg:p-9">
+        <div className="min-w-0">
+          {/* Builder Monogram + RERA Pill */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-3">
-              <div className={`flex h-10 w-16 shrink-0 items-center justify-center rounded-xl border px-1.5 shadow-sm text-center ${logoStyle.color}`}>
-                <span className={`${logoStyle.font} leading-none block`}>
-                  {logoStyle.text}
-                </span>
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f1efff] text-xs font-extrabold tracking-wide text-[#5b45ff]">
+                {initials}
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-bold text-slate-800 sm:text-sm">{builder}</p>
-                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-violet-600 uppercase tracking-wider group-hover:text-violet-700">
-                  View Launch Page <ArrowRight className="h-2.5 w-2.5 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </div>
-            </div>
-
-            {/* Launch Title */}
-            <h3 className="mt-4 line-clamp-2 text-lg font-black leading-tight text-slate-900 sm:mt-5 sm:text-2xl lg:text-[1.65rem]">
-              {launch.name}
-            </h3>
-
-            {/* Location */}
-            <p className="mt-2 flex items-start gap-1 text-xs font-medium text-slate-500 sm:text-sm">
-              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-500" />
-              <span className="line-clamp-2">
-                {launch.location}, {launch.city}
-              </span>
-            </p>
-
-            {/* Specs Grid */}
-            <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
-              {/* Starting Price */}
-              <div className="rounded-xl border border-slate-100 bg-white p-2.5 shadow-sm text-center">
-                <div className="mx-auto flex h-6 w-6 items-center justify-center rounded-lg bg-orange-100 text-orange-600">
-                  <Wallet className="h-3.5 w-3.5" />
-                </div>
-                <p className="mt-1.5 text-[8px] font-bold uppercase tracking-wider text-slate-400">Price</p>
-                <p className="mt-0.5 truncate text-xs font-black text-slate-800">
-                  {formatLaunchPrice(launch.priceFrom, launch.priceTo).split(" ")[0]}
-                </p>
-              </div>
-
-              {/* BHK */}
-              <div className="rounded-xl border border-slate-100 bg-white p-2.5 shadow-sm text-center">
-                <div className="mx-auto flex h-6 w-6 items-center justify-center rounded-lg bg-violet-100 text-violet-600">
-                  <Layers className="h-3.5 w-3.5" />
-                </div>
-                <p className="mt-1.5 text-[8px] font-bold uppercase tracking-wider text-slate-400">BHK</p>
-                <p className="mt-0.5 truncate text-xs font-black text-slate-800">
-                  {launch.bhk ? launch.bhk.split(" ")[0] + " BHK" : "2/3 BHK"}
-                </p>
-              </div>
-
-              {/* Possession */}
-              <div className="rounded-xl border border-slate-100 bg-white p-2.5 shadow-sm text-center">
-                <div className="mx-auto flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600">
-                  <Calendar className="h-3.5 w-3.5" />
-                </div>
-                <p className="mt-1.5 text-[8px] font-bold uppercase tracking-wider text-slate-400">Possession</p>
-                <p className="mt-0.5 truncate text-xs font-black text-slate-800">
-                  {launch.possession ? launch.possession.split(" ").slice(-1)[0] : "Dec 2027"}
+              <div>
+                <p className="text-sm font-bold text-[#0f172a]">{builder}</p>
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#5b45ff]">
+                  Spotlight #{String(slideNumber).padStart(2, "0")} of {String(total).padStart(2, "0")}
                 </p>
               </div>
             </div>
 
-            {/* Exclusive Offer Pill */}
-            {launch.offer && (
-              <div className="mt-4 flex items-center gap-3 rounded-2xl border border-orange-500/20 bg-gradient-to-r from-orange-500/10 via-pink-500/5 to-transparent px-3 py-2 sm:py-2.5">
-                <div className="relative flex h-7 w-7 items-center justify-center rounded-lg bg-orange-500 text-white shadow-md shadow-orange-500/20">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span className="absolute -right-0.5 -top-0.5 flex h-1.5 w-1.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pink-400 opacity-75"></span>
-                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-pink-500"></span>
-                  </span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-[9px] font-black text-orange-600 uppercase tracking-[0.15em] leading-none">Special Deal</span>
-                  <span className="text-xs font-bold text-slate-800 mt-1 leading-none">{launch.offer}</span>
-                </div>
-              </div>
-            )}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/80 px-3 py-1 text-[11px] font-bold text-emerald-700">
+              <ShieldCheck className="h-3.5 w-3.5" /> RERA Verified
+            </span>
           </div>
 
-          {/* Call To Action Button */}
-          <span
-            className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-sm font-bold text-white shadow-[0_4px_16px_rgba(5,150,105,0.25)] transition-all duration-300 group-hover:shadow-[0_6px_24px_rgba(5,150,105,0.35)] group-hover:scale-[1.01] sm:h-12"
-          >
-            View Launch & Register <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </span>
+          {/* Title & Location */}
+          <Link href={href} className="mt-6 block group/title">
+            <h3 className="line-clamp-2 text-2xl font-extrabold leading-[1.15] tracking-tight text-[#0f172a] transition-colors group-hover/title:text-[#5b45ff] sm:text-[1.9rem]">
+              {launch.name}
+            </h3>
+          </Link>
+
+          <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-slate-500">
+            <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
+            <span className="line-clamp-1">
+              {launch.location}, {launch.city}
+            </span>
+          </p>
+
+          {/* 3 Spec Boxes */}
+          <div className="mt-6 grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div className="rounded-2xl border border-[#e3e5ff] bg-white p-3.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f3f1ff] text-[#5b45ff]">
+                <Wallet className="h-4 w-4" />
+              </div>
+              <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                Starting
+              </p>
+              <p className="mt-0.5 truncate text-xs font-bold text-[#0f172a] tabular-nums sm:text-[13px]">
+                {priceDisplay}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#ebe7ff] bg-[#fcfbff] p-3.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f3efff] text-[#7c3aed]">
+                <Layers className="h-4 w-4" />
+              </div>
+              <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                Layout
+              </p>
+              <p className="mt-0.5 line-clamp-2 text-xs font-bold leading-snug text-[#0f172a] sm:text-[13px]">
+                {bhkDisplay}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#dcf3e7] bg-[#f7fdf9] p-3.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100/80 text-emerald-600">
+                <Calendar className="h-4 w-4" />
+              </div>
+              <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                Possession
+              </p>
+              <p className="mt-0.5 truncate text-xs font-bold text-[#0f172a] sm:text-[13px]">
+                {possessionDisplay}
+              </p>
+            </div>
+          </div>
+
+          {/* Exclusive Launch Benefit */}
+          {launch.offer && (
+            <div className="mt-5 flex items-center gap-3.5 rounded-2xl border border-[#e7e4ff] bg-[#f8f7ff] p-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#6344ff] to-[#4f46e5] text-white shadow-sm shadow-[#5b45ff]/25">
+                <Sparkles className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#5b45ff]">
+                  Exclusive Launch Benefit
+                </p>
+                <p className="mt-0.5 truncate text-xs font-bold text-[#0f172a] sm:text-[13px]">
+                  {launch.offer}
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Right Side: Hero image — 55% width on desktop */}
-        <div className="relative order-1 h-[220px] w-full shrink-0 overflow-hidden sm:h-[280px] lg:order-2 lg:h-auto lg:flex-1">
+        {/* Bottom CTA Buttons */}
+        <div className="mt-6 flex items-center gap-3">
+          <Link
+            href={href}
+            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FACC15] via-[#FDE047] to-[#EAB308] px-5 text-xs font-extrabold text-[#151236] shadow-md shadow-[#FACC15]/30 transition-all hover:brightness-105 sm:text-sm"
+          >
+            Explore Launch &amp; Floor Plans
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+
+          <Link
+            href={`${href}#floor-plans`}
+            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 text-xs font-bold text-[#0f172a] transition-all hover:border-[#5b45ff]/40 hover:bg-[#f8f7ff] sm:px-5 sm:text-sm"
+          >
+            <FileDown className="h-4 w-4 text-slate-600" />
+            Brochure
+          </Link>
+        </div>
+      </div>
+
+      {/* Right Architectural Photography Panel */}
+      <div className="relative order-1 h-[260px] w-full shrink-0 overflow-hidden sm:h-[330px] lg:order-2 lg:h-auto lg:flex-1">
+        <Link href={href} className="block h-full w-full" aria-label={`Explore ${launch.name}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={launch.image || ""}
             alt={launch.name}
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent lg:bg-gradient-to-r lg:from-slate-900/40 lg:via-transparent lg:to-transparent" />
-          
-          <span className="absolute left-4 top-4 rounded-xl bg-orange-500/90 backdrop-blur-sm px-3 py-1 text-[9px] font-black uppercase tracking-wider text-white shadow-lg">
-            Editor&apos;s Pick
-          </span>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#070a14]/90 via-[#070a14]/25 to-transparent" />
 
-          <div className="absolute bottom-4 left-4 right-4 max-w-[85%] rounded-2xl bg-black/45 p-4 backdrop-blur-md border border-white/10 sm:bottom-6 sm:left-6 shadow-2xl">
-            <p className="text-[10px] font-black uppercase tracking-widest text-orange-400">{builder}</p>
-            <p className="mt-1 line-clamp-1 text-base font-black text-white sm:text-lg">{launch.name}</p>
-            <p className="text-[11px] text-white/70 line-clamp-1 mt-0.5">{launch.location}, {launch.city}</p>
+          {/* Bottom Signature Caption + Price Pill */}
+          <div className="absolute inset-x-5 bottom-5 flex flex-wrap items-end justify-between gap-3 sm:inset-x-7 sm:bottom-7">
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">
+                {launch.city} Signature
+              </p>
+              <p className="mt-1 truncate text-xl font-extrabold tracking-tight text-white sm:text-[1.75rem]">
+                {launch.name}
+              </p>
+            </div>
+            <span className="shrink-0 rounded-full border border-white/20 bg-[#0f172a]/75 px-4 py-2 text-xs font-bold text-white backdrop-blur-md tabular-nums sm:text-sm">
+              {priceDisplay}
+            </span>
           </div>
+        </Link>
+
+        {/* Top-left Pills */}
+        <div className="pointer-events-none absolute left-5 top-5 flex items-center gap-2 sm:left-6 sm:top-6">
+          <span className="rounded-full bg-[#5b45ff] px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-wider text-white shadow-md">
+            Featured Launch
+          </span>
+          <span className="rounded-full border border-white/15 bg-[#0f172a]/70 px-3.5 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md">
+            Zero Brokerage
+          </span>
+        </div>
+
+        {/* Top-right Action Circles */}
+        <div className="absolute right-5 top-5 z-10 flex items-center gap-2 sm:right-6 sm:top-6">
+          <button
+            type="button"
+            onClick={() => setSaved((s) => !s)}
+            aria-label={saved ? `Remove ${launch.name} from saved` : `Save ${launch.name}`}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#0f172a]/55 text-white backdrop-blur-md transition hover:bg-[#0f172a]/80"
+          >
+            <Heart className={cn("h-4 w-4", saved && "fill-rose-500 text-rose-500")} />
+          </button>
+          <button
+            type="button"
+            onClick={handleShare}
+            aria-label={`Share ${launch.name}`}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#0f172a]/55 text-white backdrop-blur-md transition hover:bg-[#0f172a]/80"
+          >
+            {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Share2 className="h-4 w-4" />}
+          </button>
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
 
@@ -224,8 +288,9 @@ type FeaturedLaunchesSectionProps = {
 };
 
 export function FeaturedLaunchesSection({ launches, header }: FeaturedLaunchesSectionProps) {
-  const [idx, setIdx] = useState(0);
+  const [[idx, direction], setSlideState] = useState<[number, number]>([0, 1]);
   const [isHovered, setIsHovered] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
   const touchStartX = useRef<number | null>(null);
 
   const items = Array.from({ length: 4 }, (_, i) => {
@@ -251,17 +316,23 @@ export function FeaturedLaunchesSection({ launches, header }: FeaturedLaunchesSe
   });
 
   const total = items.length;
-  const current = items[idx];
+  const current = items[idx] ?? items[0];
 
-  const go = (dir: -1 | 1) => setIdx((i) => (i + dir + total) % total);
+  const go = (dir: -1 | 1) =>
+    setSlideState(([prev]) => [(prev + dir + total) % total, dir]);
+
+  const selectIndex = (nextIdx: number) => {
+    if (nextIdx === idx) return;
+    setSlideState([nextIdx, nextIdx > idx ? 1 : -1]);
+  };
 
   useEffect(() => {
-    if (isHovered) return;
+    if (!isPlaying || isHovered) return;
     const interval = setInterval(() => {
-      setIdx((i) => (i + 1 + total) % total);
-    }, 10000);
+      setSlideState(([prev]) => [(prev + 1) % total, 1]);
+    }, AUTO_SLIDE_MS);
     return () => clearInterval(interval);
-  }, [isHovered, idx, total]);
+  }, [isHovered, isPlaying, total]);
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
@@ -275,20 +346,23 @@ export function FeaturedLaunchesSection({ launches, header }: FeaturedLaunchesSe
   };
 
   return (
-    <section className="overflow-hidden border-y border-violet-100/60 bg-gradient-to-b from-[#faf8ff] via-white to-white pb-5 pt-5 sm:pb-10 sm:pt-8 lg:pb-12 lg:pt-10">
-      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden border-y border-[#e7e5f8] bg-[#f8f9fd] py-12 sm:py-16">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_12%_12%,rgba(91,69,255,0.06),transparent_60%),radial-gradient(ellipse_55%_45%_at_88%_88%,rgba(124,58,237,0.05),transparent_55%)]" />
+
+      <div className="relative w-full px-4 sm:px-6 lg:px-12">
         {header}
 
-        <div 
-          className="relative mt-4 sm:mt-8"
+        <div
+          className="relative mt-5 sm:mt-7"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
+          {/* Floating White Circular Left / Right Controls */}
           <button
             type="button"
             onClick={() => go(-1)}
-            aria-label="Previous project"
-            className="absolute -left-1 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-lg transition-all hover:border-violet-300 hover:text-violet-600 md:flex lg:-left-5 lg:h-12 lg:w-12"
+            aria-label="Previous launch"
+            className="absolute left-3 top-[41%] z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200/90 bg-white text-slate-700 shadow-[0_10px_28px_rgba(15,23,42,0.12)] transition hover:scale-105 hover:text-[#5b45ff] md:flex lg:-left-5"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -296,80 +370,126 @@ export function FeaturedLaunchesSection({ launches, header }: FeaturedLaunchesSe
           <button
             type="button"
             onClick={() => go(1)}
-            aria-label="Next project"
-            className="absolute -right-1 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-lg transition-all hover:border-violet-300 hover:text-violet-600 md:flex lg:-right-5 lg:h-12 lg:w-12"
+            aria-label="Next launch"
+            className="absolute right-3 top-[41%] z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200/90 bg-white text-slate-700 shadow-[0_10px_28px_rgba(15,23,42,0.12)] transition hover:scale-105 hover:text-[#5b45ff] md:flex lg:-right-5"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
 
-          <div
-            className="touch-pan-y"
-            onTouchStart={onTouchStart}
-            onTouchEnd={onTouchEnd}
-          >
+          {/* Animated Directional Spotlight Slide */}
+          <div className="touch-pan-y" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
             <AnimatePresence mode="wait">
               <motion.div
                 key={current.id}
-                initial={{ opacity: 0, x: 24 }}
+                initial={{ opacity: 0, x: direction * 56 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -24 }}
-                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, x: -direction * 56 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               >
-                <FeaturedCard launch={current} />
+                <FeaturedCard launch={current} slideNumber={idx + 1} total={total} />
               </motion.div>
             </AnimatePresence>
           </div>
 
-          {/* Mobile & tablet nav */}
-          <div className="mt-3 flex items-center justify-center gap-2.5 sm:mt-4 md:hidden">
+          {/* Bottom 4-Thumbnail Switcher Strip */}
+          <div className="mt-5 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+            {items.map((item, i) => {
+              const active = i === idx;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => selectIndex(i)}
+                  className={cn(
+                    "group relative flex items-center gap-3.5 overflow-hidden rounded-2xl bg-white p-3 text-left transition-all",
+                    active
+                      ? "border-2 border-[#5b45ff] shadow-[0_10px_28px_rgba(91,69,255,0.14)]"
+                      : "border border-slate-200/90 hover:border-[#5b45ff]/40"
+                  )}
+                >
+                  {/* Animated bottom progress bar for active auto-slide */}
+                  {active && isPlaying && !isHovered && (
+                    <motion.div
+                      key={`prog-${idx}`}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: AUTO_SLIDE_MS / 1000, ease: "linear" }}
+                      style={{ transformOrigin: "0% 50%" }}
+                      className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#5b45ff] to-[#7c3aed]"
+                    />
+                  )}
+
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.image || ""}
+                    alt={item.name}
+                    className="h-12 w-12 shrink-0 rounded-xl object-cover"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={cn(
+                        "text-[10px] font-bold uppercase tracking-wider",
+                        active ? "text-[#5b45ff]" : "text-slate-400"
+                      )}
+                    >
+                      0{i + 1} · {item.city}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs font-bold text-[#0f172a] sm:text-sm">
+                      {item.name}
+                    </p>
+                    <p className="truncate text-[11px] font-medium text-slate-500 tabular-nums">
+                      {formatLaunchPrice(item.priceFrom, item.priceTo)}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Minimal Auto-Slide Controls Bar */}
+          <div className="mt-4 flex items-center justify-between gap-3">
             <button
               type="button"
-              onClick={() => go(-1)}
-              aria-label="Previous project"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-md active:scale-95"
+              onClick={() => setIsPlaying((p) => !p)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[11px] font-bold text-slate-700 shadow-xs transition hover:border-[#5b45ff]/50 hover:text-[#5b45ff]"
             >
-              <ChevronLeft className="h-4 w-4" />
+              {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+              {isPlaying ? "Auto-Sliding" : "Paused"}
             </button>
-            <div className="flex flex-wrap justify-center gap-1.5">
+
+            <div className="flex items-center gap-2">
               {items.map((item, i) => (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setIdx(i)}
-                  aria-label={`Go to slide ${i + 1}`}
-                  aria-current={i === idx ? "true" : undefined}
+                  onClick={() => selectIndex(i)}
+                  aria-label={`Go to launch ${i + 1}`}
                   className={cn(
-                    "h-1.5 rounded-full transition-all",
-                    i === idx ? "w-5 bg-violet-600" : "w-1.5 bg-slate-300"
+                    "h-2 rounded-full transition-all",
+                    i === idx ? "w-7 bg-[#5b45ff]" : "w-2 bg-slate-300 hover:bg-[#5b45ff]/50"
                   )}
                 />
               ))}
             </div>
-            <button
-              type="button"
-              onClick={() => go(1)}
-              aria-label="Next project"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-md active:scale-95"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
 
-          {/* Desktop dots */}
-          <div className="mt-5 hidden justify-center gap-2 md:flex">
-            {items.map((item, i) => (
+            <div className="flex items-center gap-1.5 md:hidden">
               <button
-                key={item.id}
                 type="button"
-                onClick={() => setIdx(i)}
-                aria-label={`Go to slide ${i + 1}`}
-                aria-current={i === idx ? "true" : undefined}
-                className={cn(
-                  "h-2 rounded-full transition-all",
-                  i === idx ? "w-8 bg-violet-600" : "w-2 bg-slate-300 hover:bg-slate-400"
-                )}
-              />
-            ))}
+                onClick={() => go(-1)}
+                aria-label="Previous launch"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => go(1)}
+                aria-label="Next launch"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
       </div>

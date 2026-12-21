@@ -70,37 +70,16 @@ export function TestimonialsSection({
   const go = (dir: -1 | 1) => setStart((s) => (s + dir + items.length) % items.length);
 
   return (
-    <section className="premium-trust-bg relative overflow-hidden py-10 sm:py-12">
-      {/* Decorative bg */}
-      <div className="pointer-events-none absolute left-0 top-8 hidden h-48 w-40 opacity-[0.07] sm:block">
-        <img
-          src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400&h=500&fit=crop&q=80"
-          alt=""
-          className="h-full w-full object-cover"
-        />
-      </div>
+    <section className="relative overflow-hidden border-t border-[#e3deff] bg-[#f3f1ff] py-10 sm:py-12">
       <div
-        className="pointer-events-none absolute right-8 top-6 hidden h-20 w-20 opacity-30 md:block"
+        className="pointer-events-none absolute right-8 top-6 hidden h-20 w-20 opacity-40 md:block"
         style={{
-          backgroundImage: "radial-gradient(circle, #d4af7a55 1.5px, transparent 1.5px)",
+          backgroundImage: "radial-gradient(circle, #5b45ff44 1.5px, transparent 1.5px)",
           backgroundSize: "12px 12px",
         }}
       />
-      <div className="pointer-events-none absolute bottom-0 left-0 h-24 w-40 opacity-20">
-        <svg viewBox="0 0 200 60" className="h-full w-full text-[#c9a962]/60" aria-hidden>
-          <path fill="none" stroke="currentColor" strokeWidth="1.5" d="M0 40 Q50 10 100 35 T200 25" />
-          <path fill="none" stroke="currentColor" strokeWidth="1" opacity="0.5" d="M0 50 Q60 25 120 45 T200 38" />
-        </svg>
-      </div>
-      <div className="pointer-events-none absolute bottom-0 right-0 h-32 w-32 opacity-25">
-        <img
-          src="https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=200&h=200&fit=crop&q=80"
-          alt=""
-          className="h-full w-full rounded-full object-cover blur-sm"
-        />
-      </div>
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative w-full px-4 sm:px-6 lg:px-10">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -123,7 +102,7 @@ export function TestimonialsSection({
             type="button"
             onClick={() => go(-1)}
             aria-label="Previous testimonials"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e8dcc8] bg-[#fffcf8] text-[#b8922f] shadow-sm transition-all hover:border-[#c9a962] hover:text-[#102C57] hover:shadow-md sm:h-11 sm:w-11"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#d9d2ff] bg-[#151236] text-white shadow-lg transition-all hover:scale-105 hover:bg-[#5b45ff] sm:h-11 sm:w-11"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -141,10 +120,10 @@ export function TestimonialsSection({
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
                   className={cn(
-                    "relative flex flex-col overflow-hidden rounded-2xl bg-[#fffcf8] shadow-[0_8px_30px_rgba(12,35,64,0.06)] transition-all duration-300",
+                    "relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_8px_30px_rgba(26,21,70,0.05)] transition-all duration-300",
                     isCenter
-                      ? "border-2 border-[#c9a962] lg:-translate-y-2 lg:shadow-[0_16px_40px_rgba(201,169,98,0.18)]"
-                      : "border border-[#e8dcc8]/70",
+                      ? "border-2 border-[#5b45ff] lg:-translate-y-2 lg:shadow-[0_16px_40px_rgba(91,69,255,0.16)]"
+                      : "border border-[#ece9fc]",
                     i > 0 && "hidden sm:flex",
                     i === 2 && "hidden lg:flex"
                   )}
@@ -152,7 +131,7 @@ export function TestimonialsSection({
                   <div className="relative h-36 overflow-hidden sm:h-40">
                     <img src={image} alt="" className="h-full w-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-                    <span className="absolute -bottom-4 left-4 flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#c9a962] to-[#b8922f] text-white shadow-md ring-4 ring-[#fffcf8]">
+                    <span className="absolute -bottom-4 left-4 flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#6c4bff] to-[#4e35f3] text-white shadow-md ring-4 ring-white">
                       <Quote className="h-4 w-4 fill-current" />
                     </span>
                   </div>
@@ -160,24 +139,24 @@ export function TestimonialsSection({
                   <div className="flex flex-1 flex-col px-5 pb-5 pt-6">
                     <div className="flex justify-center gap-0.5">
                       {Array.from({ length: t.rating }).map((_, j) => (
-                        <Star key={j} className="h-3.5 w-3.5 fill-[#c9a962] text-[#c9a962]" />
+                        <Star key={j} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                       ))}
                     </div>
-                    <p className="mt-3 flex-1 text-center text-[13px] leading-relaxed text-[#5c677d] sm:text-sm">
+                    <p className="mt-3 flex-1 text-center text-[13px] leading-relaxed text-[#64627f] sm:text-sm">
                       &ldquo;{t.text}&rdquo;
                     </p>
-                    <div className="mt-4 flex items-center gap-3 border-t border-[#e8dcc8]/80 pt-4">
+                    <div className="mt-4 flex items-center gap-3 border-t border-[#f0edff] pt-4">
                       <img
                         src={avatar}
                         alt=""
-                        className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-[#faf6ef]"
+                        className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-[#f4f1ff]"
                       />
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-[#0c2340]">{t.name}</p>
-                        <p className="mt-0.5 flex items-center gap-1 text-xs text-[#5c677d]">
+                        <p className="truncate text-sm font-bold text-[#151236]">{t.name}</p>
+                        <p className="mt-0.5 flex items-center gap-1 text-xs text-[#64627f]">
                           <span>{t.role || "Homeowner"}</span>
-                          <span className="text-[#c9a962]/50">·</span>
-                          <MapPin className="h-3 w-3 text-[#c9a962]" />
+                          <span className="text-[#5b45ff]/50">·</span>
+                          <MapPin className="h-3 w-3 text-[#5b45ff]" />
                           <span>{t.city}</span>
                         </p>
                       </div>
@@ -192,10 +171,26 @@ export function TestimonialsSection({
             type="button"
             onClick={() => go(1)}
             aria-label="Next testimonials"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e8dcc8] bg-[#fffcf8] text-[#b8922f] shadow-sm transition-all hover:border-[#c9a962] hover:text-[#102C57] hover:shadow-md sm:h-11 sm:w-11"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#d9d2ff] bg-[#151236] text-white shadow-lg transition-all hover:scale-105 hover:bg-[#5b45ff] sm:h-11 sm:w-11"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
+        </div>
+
+        {/* Clear Slide Indicator Dots */}
+        <div className="mt-6 flex items-center justify-center gap-2">
+          {items.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setStart(idx)}
+              aria-label={`Show testimonial ${idx + 1}`}
+              className={cn(
+                "h-2 rounded-full transition-all",
+                idx === start ? "w-8 bg-[#5b45ff]" : "w-2 bg-[#c7beff] hover:bg-[#5b45ff]/60"
+              )}
+            />
+          ))}
         </div>
 
         {/* Summary bar */}
@@ -203,26 +198,26 @@ export function TestimonialsSection({
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mx-auto mt-8 flex max-w-xl flex-wrap items-center justify-center gap-4 rounded-full border border-[#e8dcc8] bg-gradient-to-r from-[#fffcf8] via-white to-[#fffcf8] px-5 py-3 shadow-[0_8px_24px_rgba(12,35,64,0.06)] sm:mt-10 sm:gap-5 sm:px-6"
+          className="mx-auto mt-8 flex max-w-xl flex-wrap items-center justify-center gap-4 rounded-full border border-[#e7e2ff] bg-white px-5 py-3 shadow-[0_8px_24px_rgba(26,21,70,0.06)] sm:mt-10 sm:gap-5 sm:px-6"
         >
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#c9a962] to-[#b8922f] text-white shadow-sm">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#6c4bff] to-[#4e35f3] text-white shadow-sm">
               <Star className="h-4 w-4 fill-current" />
             </span>
-            <span className="text-xl font-bold text-[#0c2340]">{displayRating}/5</span>
+            <span className="text-xl font-bold text-[#151236]">{displayRating}/5</span>
           </div>
-          <span className="hidden h-8 w-px bg-[#e8dcc8] sm:block" />
-          <p className="text-center text-xs text-[#5c677d] sm:text-sm">
-            Based on <span className="font-semibold text-[#102C57]">{totalReviews.toLocaleString("en-IN")}+</span> Verified Reviews
+          <span className="hidden h-8 w-px bg-[#e7e2ff] sm:block" />
+          <p className="text-center text-xs text-[#64627f] sm:text-sm">
+            Based on <span className="font-semibold text-[#151236]">{totalReviews.toLocaleString("en-IN")}+</span> Verified Reviews
           </p>
-          <span className="hidden h-8 w-px bg-[#e8dcc8] sm:block" />
+          <span className="hidden h-8 w-px bg-[#e7e2ff] sm:block" />
           <div className="flex items-center">
             <div className="flex -space-x-2">
               {DEFAULT_AVATARS.slice(0, 4).map((src, i) => (
-                <img key={i} src={src} alt="" className="h-8 w-8 rounded-full border-2 border-[#fffcf8] object-cover" />
+                <img key={i} src={src} alt="" className="h-8 w-8 rounded-full border-2 border-white object-cover" />
               ))}
             </div>
-            <span className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-[#102C57] text-[10px] font-bold text-[#c9a962]">
+            <span className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-[#1a1546] text-[10px] font-bold text-[#c7bcff]">
               {(totalReviews / 1000).toFixed(1).replace(/\.0$/, "")}K+
             </span>
           </div>

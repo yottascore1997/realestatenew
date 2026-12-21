@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
+import { getAiConfig } from "@/lib/ai/config";
 
 export const dynamic = "force-dynamic";
 
@@ -151,6 +152,29 @@ export async function POST(request: NextRequest) {
     },
     include: { agent: true, project: true },
   });
+
+  // Step 2: Auto-queue 30-second AI qualification call for new inbound leads
+  try {
+    const cfg = await getAiConfig();
+    if (cfg.autoCallNewLead && lead.mobile && body.skipAiCall !== true) {
+      await prisma.aiCallLog.create({
+        data: {
+          leadId: lead.id,
+          leadName: lead.fullName,
+          phone: lead.mobile,
+          provider: cfg.voiceProvider,
+          triggerType: "AUTO_30S",
+          status: cfg.voiceProvider === "SIMULATOR" ? "QUEUED" : "RINGING",
+          summary: `Auto 30s AI qualification call queued (${lead.source}).`,
+          qualifiedBudget: lead.budget,
+          qualifiedLocation: lead.preferredLocation ?? lead.city,
+          qualifiedBhk: lead.bhk,
+        },
+      });
+    }
+  } catch {
+    // Non-blocking: lead creation must never fail if AI call queue errors
+  }
 
   return NextResponse.json(serializeLead(lead), { status: 201 });
 }

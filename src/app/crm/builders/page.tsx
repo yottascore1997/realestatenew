@@ -113,30 +113,41 @@ export default function BuildersPage() {
 
   return (
     <div className="space-y-5">
-      {/* Banner */}
-      <div className="gradient-violet relative overflow-hidden rounded-3xl px-6 py-5 text-white sm:px-8">
-        <div className="bg-grid-faint absolute inset-0 opacity-30" />
-        <div className="relative flex flex-wrap items-start justify-between gap-4">
+      {/* Sleek Editorial Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e3deff] bg-white px-5 py-4 shadow-sm sm:px-6">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5b45ff] to-[#4338ca] text-white shadow-md shadow-[#5b45ff]/25">
+            <HardHat className="h-5 w-5" />
+          </span>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-white/70">CRM · Partners</p>
-            <h2 className="text-2xl font-extrabold tracking-tight">Builders</h2>
-            <p className="mt-1 text-sm text-white/75">Builder-wise project performance — charts & counts upar, detail neeche</p>
+            <span className="inline-flex rounded-full border border-[#d9d2ff] bg-[#f3f1ff] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#5b45ff]">
+              CRM · Partners
+            </span>
+            <h1 className="mt-1 text-xl font-extrabold tracking-tight text-[#151236] sm:text-2xl">
+              Developer <span className="text-[#5b45ff]">Builders</span>
+            </h1>
+            <p className="text-xs font-medium text-[#5f5d7a]">
+              Builder-wise project performance, units &amp; pipeline analytics
+            </p>
           </div>
-          <button onClick={openAdd} className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-violet-700 shadow-lg hover:scale-[1.02] transition-transform">
-            <Plus className="h-4 w-4" /> Add Builder
-          </button>
         </div>
+        <button
+          onClick={openAdd}
+          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5b45ff] to-[#4338ca] px-4 py-2 text-xs font-extrabold text-white shadow-md shadow-[#5b45ff]/25 transition hover:brightness-110"
+        >
+          <Plus className="h-4 w-4" /> Add Builder
+        </button>
       </div>
 
       <BuilderAnalytics builders={builders} onSelectBuilder={setSelectedId} />
 
       <div className="relative min-w-[200px]">
-        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5b45ff]" />
         <input
           placeholder="Search builder name, city, company..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100 crm-card"
+          className="h-11 w-full rounded-xl border border-[#e3deff] bg-white pl-10 pr-4 text-sm font-medium text-[#151236] shadow-sm outline-none focus:border-[#5b45ff] focus:ring-2 focus:ring-[#5b45ff]/15"
         />
       </div>
 

@@ -19,16 +19,16 @@ export function Pagination({ page, totalPages, total, onPageChange }: Pagination
   });
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/50 px-4 py-3">
-      <p className="text-sm text-slate-500">
-        Showing page <span className="font-medium text-slate-700">{page}</span> of{" "}
-        <span className="font-medium text-slate-700">{totalPages}</span> ({total} leads)
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e3deff] bg-[#f8f7ff] px-4 py-3">
+      <p className="text-xs font-semibold text-[#5f5d7a]">
+        Page <span className="font-extrabold text-[#151236]">{page}</span> of{" "}
+        <span className="font-extrabold text-[#151236]">{totalPages}</span> ({total} items)
       </p>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1.5">
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+          className="rounded-lg border border-[#e3deff] bg-white p-2 text-[#151236] transition hover:border-[#5b45ff] disabled:opacity-40"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -37,8 +37,10 @@ export function Pagination({ page, totalPages, total, onPageChange }: Pagination
             key={p}
             onClick={() => onPageChange(p)}
             className={cn(
-              "min-w-[36px] rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-              p === page ? "bg-[#4F6BF5] text-white" : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+              "min-w-[34px] rounded-lg px-2.5 py-1.5 text-xs font-bold transition-colors",
+              p === page
+                ? "bg-gradient-to-r from-[#5b45ff] to-[#4338ca] text-white shadow-sm"
+                : "border border-[#e3deff] bg-white text-[#151236] hover:border-[#5b45ff]"
             )}
           >
             {p}
@@ -47,7 +49,7 @@ export function Pagination({ page, totalPages, total, onPageChange }: Pagination
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+          className="rounded-lg border border-[#e3deff] bg-white p-2 text-[#151236] transition hover:border-[#5b45ff] disabled:opacity-40"
         >
           <ChevronRight className="h-4 w-4" />
         </button>

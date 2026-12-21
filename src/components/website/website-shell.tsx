@@ -23,7 +23,7 @@ export function WebsiteShell({ children, stats }: WebsiteShellProps) {
   return (
     <ContactProvider>
       {isHome || isLaunchLanding ? (
-        <WebsiteHeader stats={stats} className="sticky top-0 z-50 border-b border-slate-100/80 bg-white/95 backdrop-blur-md" />
+        <WebsiteHeader stats={stats} />
       ) : (
         <Navbar stats={stats} />
       )}

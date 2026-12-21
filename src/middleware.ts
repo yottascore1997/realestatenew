@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifySessionToken, SESSION_COOKIE } from "@/lib/auth/session";
 
-const PUBLIC_API_PREFIXES = ["/api/auth/login", "/api/auth/logout"];
+const PUBLIC_API_PREFIXES = ["/api/auth/login", "/api/auth/logout", "/api/webhooks/meta-leads"];
 
-const PUBLIC_POST_PREFIXES = ["/api/contacts", "/api/launches/inquiry"];
+const PUBLIC_POST_PREFIXES = ["/api/contacts", "/api/launches/inquiry", "/api/ai/chat"];
 
 const PUBLIC_GET_PREFIXES = ["/api/properties", "/api/projects", "/api/launches"];
 

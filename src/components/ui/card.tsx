@@ -10,7 +10,7 @@ export function Card({ children, className, padding = true }: CardProps) {
   return (
     <div
       className={cn(
-        "rounded-xl bg-white card-shadow border border-slate-100",
+        "crm-card rounded-2xl border border-[#e3deff] bg-white",
         padding && "p-5",
         className
       )}
@@ -28,7 +28,7 @@ export function CardHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-center justify-between mb-4", className)}>
+    <div className={cn("mb-4 flex items-center justify-between", className)}>
       {children}
     </div>
   );
@@ -42,7 +42,7 @@ export function CardTitle({
   className?: string;
 }) {
   return (
-    <h3 className={cn("text-base font-semibold text-slate-900", className)}>
+    <h3 className={cn("text-base font-extrabold text-[#151236]", className)}>
       {children}
     </h3>
   );

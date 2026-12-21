@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, Poppins, Playfair_Display, Great_Vibes } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter, Poppins, Playfair_Display, Great_Vibes, Montserrat } from "next/font/google";
 import "./globals.css";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+});
 
 const inter = Inter({
   variable: "--font-inter",
@@ -17,6 +23,12 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
+});
+
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
 });
 
 const greatVibes = Great_Vibes({
@@ -42,7 +54,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${poppins.variable} ${playfair.variable} ${greatVibes.variable} h-full antialiased`}>
+    <html lang="en" className={`${plusJakartaSans.variable} ${inter.variable} ${poppins.variable} ${playfair.variable} ${montserrat.variable} ${greatVibes.variable} h-full antialiased`}>
       <head />
       <body className="min-h-full font-sans">{children}</body>
     </html>

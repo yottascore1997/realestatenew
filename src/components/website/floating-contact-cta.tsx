@@ -1,22 +1,42 @@
 "use client";
 
 import React, { useState } from "react";
-import { Phone, MessageSquare, ChevronRight } from "lucide-react";
+import { Phone, MessageSquare, ChevronRight, Bot } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BRAND_PHONE } from "@/lib/website/constants";
+import { AiPropertyChatbot } from "@/components/website/ai-property-chatbot";
 
 export function FloatingContactCta() {
   const [isOpen, setIsOpen] = useState(true);
+  const [chatOpen, setChatOpen] = useState(false);
   const cleanPhone = BRAND_PHONE.replace(/\s/g, "");
   const whatsappUrl = `https://wa.me/${cleanPhone.replace("+", "")}?text=Hello!%20I%20am%20interested%20in%20properties%20listed%20on%20your%20website.`;
   const telUrl = `tel:${cleanPhone}`;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 print:hidden">
-      <AnimatePresence>
-        {isOpen && (
-          <div className="flex flex-col gap-3">
-            {/* WhatsApp Chat Button */}
+    <>
+      <AiPropertyChatbot open={chatOpen} onClose={() => setChatOpen(false)} />
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 print:hidden">
+        <AnimatePresence>
+          {isOpen && (
+            <div className="flex flex-col items-end gap-2.5">
+              {/* 24/7 AI Property Chatbot Button */}
+              <motion.button
+                type="button"
+                onClick={() => setChatOpen((prev) => !prev)}
+                initial={{ opacity: 0, y: 20, scale: 0.85 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 20, scale: 0.85 }}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#5b45ff] to-[#4338ca] px-4 text-white shadow-lg shadow-[#5b45ff]/30 transition-transform focus:outline-none"
+                title="24/7 AI Property Concierge"
+              >
+                <Bot className="h-5 w-5" />
+                <span className="text-sm font-bold">AI Advisor · 24/7</span>
+              </motion.button>
+
+              {/* WhatsApp Chat Button */}
             <motion.a
               href={whatsappUrl}
               target="_blank"
@@ -77,6 +97,7 @@ export function FloatingContactCta() {
           )}
         </motion.div>
       </motion.button>
-    </div>
+      </div>
+    </>
   );
 }

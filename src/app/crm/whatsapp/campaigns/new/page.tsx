@@ -126,8 +126,10 @@ Reply YES to schedule a site visit or call us for more details.
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-slate-900">Create New Campaign</h3>
-        <p className="text-sm text-slate-500">CRM leads ya Excel/CSV upload — dono se blast kar sakte ho</p>
+        <h3 className="text-lg font-extrabold text-[#151236]">Create New Broadcast Campaign</h3>
+        <p className="text-xs font-medium text-[#5f5d7a]">
+          Blast directly to filtered CRM leads or upload an Excel/CSV contact sheet
+        </p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -136,12 +138,12 @@ Reply YES to schedule a site visit or call us for more details.
             key={label}
             type="button"
             onClick={() => setStep(i)}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+            className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition-all ${
               step === i
-                ? "bg-gradient-to-r from-[#25D366] to-[#128C7E] text-white"
+                ? "bg-gradient-to-r from-[#5b45ff] to-[#4338ca] text-white shadow-sm"
                 : i < step
-                  ? "bg-green-100 text-green-800"
-                  : "bg-slate-100 text-slate-500"
+                  ? "border border-[#d9d2ff] bg-[#f3f1ff] text-[#4338ca]"
+                  : "border border-[#e3deff] bg-white text-[#5f5d7a]"
             }`}
           >
             {i + 1}. {label}
@@ -150,23 +152,25 @@ Reply YES to schedule a site visit or call us for more details.
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="crm-card space-y-4 rounded-2xl border border-slate-100 bg-white p-5">
+        <div className="space-y-4 rounded-2xl border border-[#e3deff] bg-white p-5 shadow-sm">
           {step === 0 && (
             <>
-              <h4 className="font-semibold text-slate-900">Select Recipients</h4>
+              <h4 className="font-extrabold text-[#151236]">Select Recipients</h4>
               <Input
                 placeholder="Campaign name e.g. New Project Launch - Mumbai"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
 
-              <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+              <div className="grid grid-cols-2 gap-2 rounded-xl border border-[#e3deff] bg-[#f8f7ff] p-1">
                 <button
                   type="button"
                   onClick={() => setRecipientMode("crm")}
                   className={cn(
-                    "flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors",
-                    recipientMode === "crm" ? "bg-white text-green-800 shadow-sm" : "text-slate-600",
+                    "flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-colors",
+                    recipientMode === "crm"
+                      ? "bg-gradient-to-r from-[#5b45ff] to-[#4338ca] text-white shadow-sm"
+                      : "text-[#5f5d7a]"
                   )}
                 >
                   <Users className="h-4 w-4" /> CRM Leads
@@ -175,8 +179,10 @@ Reply YES to schedule a site visit or call us for more details.
                   type="button"
                   onClick={() => setRecipientMode("file")}
                   className={cn(
-                    "flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors",
-                    recipientMode === "file" ? "bg-white text-green-800 shadow-sm" : "text-slate-600",
+                    "flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-colors",
+                    recipientMode === "file"
+                      ? "bg-gradient-to-r from-[#5b45ff] to-[#4338ca] text-white shadow-sm"
+                      : "text-[#5f5d7a]"
                   )}
                 >
                   <FileSpreadsheet className="h-4 w-4" /> Excel / CSV
@@ -217,8 +223,8 @@ Reply YES to schedule a site visit or call us for more details.
                       </select>
                     </div>
                   </div>
-                  <div className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800">
-                    <strong>{crmCount.toLocaleString("en-IN")}</strong> CRM contacts match your filters
+                  <div className="rounded-xl border border-[#d9d2ff] bg-[#f3f1ff] px-4 py-3 text-xs font-semibold text-[#4338ca]">
+                    <strong className="tabular-nums">{crmCount.toLocaleString("en-IN")}</strong> CRM contacts match your filters
                   </div>
                 </>
               ) : (
@@ -290,7 +296,7 @@ Reply YES to schedule a site visit or call us for more details.
               </p>
               {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
               <Button
-                className="w-full bg-gradient-to-r from-[#25D366] to-[#128C7E] hover:brightness-110"
+                className="w-full bg-gradient-to-r from-[#5b45ff] to-[#4338ca] text-white shadow-md shadow-[#5b45ff]/20 hover:brightness-110"
                 disabled={sending || recipientCount === 0}
                 onClick={submit}
               >
@@ -308,7 +314,7 @@ Reply YES to schedule a site visit or call us for more details.
               <Button
                 onClick={() => setStep(step + 1)}
                 disabled={step === 0 && recipientCount === 0}
-                className="bg-green-600 hover:bg-green-700"
+                className="bg-gradient-to-r from-[#5b45ff] to-[#4338ca] text-white hover:brightness-110"
               >
                 Next <ChevronRight className="h-4 w-4" />
               </Button>
@@ -316,8 +322,10 @@ Reply YES to schedule a site visit or call us for more details.
           </div>
         </div>
 
-        <div className="crm-card rounded-2xl border border-slate-100 bg-white p-5">
-          <h4 className="mb-4 text-center text-sm font-semibold text-slate-500">Message Preview</h4>
+        <div className="rounded-2xl border border-[#e3deff] bg-white p-5 shadow-sm">
+          <h4 className="mb-4 text-center text-xs font-extrabold uppercase tracking-wider text-[#5f5d7a]">
+            Live Mobile Preview
+          </h4>
           <MessagePreview
             body={form.messageBody}
             sampleVars={

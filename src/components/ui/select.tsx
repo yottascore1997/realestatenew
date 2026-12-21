@@ -2,20 +2,20 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const selectBase =
-  "w-full cursor-pointer appearance-none font-medium text-slate-800 outline-none transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full cursor-pointer appearance-none font-semibold text-[#151236] outline-none transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60";
 
 export const selectStyles = {
   default: cn(
     selectBase,
-    "h-11 rounded-xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50/90 px-4 pr-10 text-sm shadow-sm",
-    "hover:border-violet-300 hover:shadow-[0_4px_14px_rgba(79,70,229,0.08)] hover:from-white hover:to-violet-50/40",
-    "focus:border-violet-500 focus:bg-white focus:ring-4 focus:ring-violet-200"
+    "h-10 rounded-xl border border-[#e3deff] bg-[#f8f7ff] px-3.5 pr-10 text-sm",
+    "hover:border-[#c7beff]",
+    "focus:border-[#5b45ff] focus:bg-white focus:ring-2 focus:ring-[#5b45ff]/15"
   ),
   filter: cn(
     selectBase,
-    "h-11 min-w-[148px] rounded-xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-50/90 px-3.5 pr-9 text-sm shadow-sm",
-    "hover:border-violet-300 hover:shadow-[0_4px_14px_rgba(79,70,229,0.08)]",
-    "focus:border-violet-500 focus:bg-white focus:ring-4 focus:ring-violet-200"
+    "h-10 min-w-[148px] rounded-xl border border-[#e3deff] bg-[#f8f7ff] px-3.5 pr-9 text-xs font-bold",
+    "hover:border-[#c7beff]",
+    "focus:border-[#5b45ff] focus:bg-white focus:ring-2 focus:ring-[#5b45ff]/15"
   ),
   inline: cn(
     selectBase,
@@ -49,7 +49,7 @@ export function Select({
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={selectId} className="block text-sm font-semibold text-slate-700">
+        <label htmlFor={selectId} className="block text-xs font-bold text-[#151236]">
           {label}
         </label>
       )}

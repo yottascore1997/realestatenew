@@ -4,10 +4,10 @@ export const BRAND_LOGO = "/images/logonew.jpeg";
 export const WEBSITE_NAV = [
   { label: "Buy", href: "/properties" },
   { label: "New Projects", href: "/projects" },
+  { label: "Localities", href: "/localities" },
   { label: "Builders", href: "/projects" },
   { label: "Commercial", href: "/properties" },
   { label: "Services", href: "/contact" },
-  { label: "About Us", href: "/contact" },
 ] as const;
 
 export const HERO_TRUST_ITEMS = [

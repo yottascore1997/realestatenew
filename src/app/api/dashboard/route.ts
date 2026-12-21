@@ -1,18 +1,23 @@
 import { NextResponse } from "next/server";
-
 import { prisma } from "@/lib/prisma";
-
-import { LEAD_SOURCES } from "@/lib/leads/constants";
-
-import { KANBAN_COLUMNS } from "@/lib/leads/constants";
+import { LEAD_SOURCES, KANBAN_COLUMNS } from "@/lib/leads/constants";
 
 export const dynamic = "force-dynamic";
 
-
 const SOURCE_COLORS = [
-  "#7c3aed", "#6366f1", "#a78bfa", "#22c55e", "#f59e0b",
-  "#ec4899", "#14b8a6", "#f97316", "#64748b", "#8b5cf6",
+  "#5b45ff",
+  "#4338ca",
+  "#7c5cff",
+  "#10b981",
+  "#f59e0b",
+  "#ec4899",
+  "#14b8a6",
+  "#f97316",
+  "#64748b",
+  "#8b5cf6",
 ];
+
+const MIX_COLORS = ["#5b45ff", "#10b981", "#f59e0b", "#ec4899", "#06b6d4", "#6366f1"];
 
 function pctChange(current: number, previous: number): number {
   if (previous === 0) return current > 0 ? 100 : 0;
@@ -48,6 +53,11 @@ export async function GET() {
       totalProperties,
       closedDeals,
       revenueAgg,
+      activePipelineAgg,
+      paymentsAgg,
+      totalBookings,
+      totalProjects,
+      scheduledVisitsCount,
       leadsThisMonth,
       leadsLastMonth,
       dealsThisMonth,
@@ -60,6 +70,11 @@ export async function GET() {
       revenueLastMonth,
       sourceGroups,
       statusGroups,
+      tempGroups,
+      propCityGroups,
+      leadCityGroups,
+      propTypeGroups,
+      agentUsers,
       recentLeadsRaw,
       recentPropertiesRaw,
       siteVisits,
@@ -70,10 +85,19 @@ export async function GET() {
       prisma.property.count(),
       prisma.deal.count({ where: { stage: "CLOSED_WON" } }),
       prisma.deal.aggregate({ where: { stage: "CLOSED_WON" }, _sum: { value: true } }),
+      prisma.deal.aggregate({ where: { stage: { notIn: ["CLOSED_WON", "CLOSED_LOST"] } }, _sum: { value: true } }),
+      prisma.payment.aggregate({ _sum: { amount: true } }),
+      prisma.booking.count(),
+      prisma.project.count(),
+      prisma.siteVisit.count({ where: { visitDate: { gte: today }, status: "SCHEDULED" } }),
       prisma.lead.count({ where: { createdAt: { gte: thisMonth.start, lt: thisMonth.end } } }),
       prisma.lead.count({ where: { createdAt: { gte: lastMonth.start, lt: lastMonth.end } } }),
-      prisma.deal.count({ where: { createdAt: { gte: thisMonth.start, lt: thisMonth.end }, stage: { notIn: ["CLOSED_WON", "CLOSED_LOST"] } } }),
-      prisma.deal.count({ where: { createdAt: { gte: lastMonth.start, lt: lastMonth.end }, stage: { notIn: ["CLOSED_WON", "CLOSED_LOST"] } } }),
+      prisma.deal.count({
+        where: { createdAt: { gte: thisMonth.start, lt: thisMonth.end }, stage: { notIn: ["CLOSED_WON", "CLOSED_LOST"] } },
+      }),
+      prisma.deal.count({
+        where: { createdAt: { gte: lastMonth.start, lt: lastMonth.end }, stage: { notIn: ["CLOSED_WON", "CLOSED_LOST"] } },
+      }),
       prisma.property.count({ where: { createdAt: { gte: thisMonth.start, lt: thisMonth.end } } }),
       prisma.property.count({ where: { createdAt: { gte: lastMonth.start, lt: lastMonth.end } } }),
       prisma.deal.count({ where: { stage: "CLOSED_WON", closedAt: { gte: thisMonth.start, lt: thisMonth.end } } }),
@@ -82,6 +106,21 @@ export async function GET() {
       prisma.booking.aggregate({ where: { createdAt: { gte: lastMonth.start, lt: lastMonth.end } }, _sum: { totalAmount: true } }),
       prisma.lead.groupBy({ by: ["source"], _count: { id: true } }),
       prisma.lead.groupBy({ by: ["status"], _count: { id: true }, _sum: { bookingAmount: true } }),
+      prisma.lead.groupBy({ by: ["temperature"], _count: { id: true } }),
+      prisma.property.groupBy({ by: ["city"], _count: { id: true } }),
+      prisma.lead.groupBy({ by: ["preferredLocation"], _count: { id: true } }),
+      prisma.property.groupBy({ by: ["type"], _count: { id: true } }),
+      prisma.user.findMany({
+        where: { isActive: true },
+        take: 6,
+        select: {
+          id: true,
+          name: true,
+          role: true,
+          avatar: true,
+          _count: { select: { leads: true, deals: true, bookings: true, siteVisits: true } },
+        },
+      }),
       prisma.lead.findMany({
         take: 5,
         orderBy: { createdAt: "desc" },
@@ -107,6 +146,8 @@ export async function GET() {
     ]);
 
     const totalRevenue = Number(revenueAgg._sum.value ?? 0);
+    const pipelineValue = Number(activePipelineAgg._sum.value ?? 0);
+    const paymentsCollected = Number(paymentsAgg._sum.amount ?? 0);
     const revThis = Number(revenueThisMonth._sum.totalAmount ?? 0);
     const revLast = Number(revenueLastMonth._sum.totalAmount ?? 0);
 
@@ -135,7 +176,6 @@ export async function GET() {
       });
     }
 
-    // If no bookings, chart lead counts per week instead
     const hasBookingData = salesChart.some((d) => d.thisMonth > 0 || d.lastMonth > 0);
     if (!hasBookingData) {
       for (let i = 0; i < salesChart.length; i++) {
@@ -155,6 +195,24 @@ export async function GET() {
       }
     }
 
+    // 6-Month Financials: Bookings vs Payments vs Expenses
+    const monthlyFinancials: { month: string; bookings: number; payments: number; expenses: number }[] = [];
+    for (let offset = -5; offset <= 0; offset++) {
+      const r = monthRange(offset);
+      const label = r.start.toLocaleDateString("en-IN", { month: "short" });
+      const [bk, pm, ex] = await Promise.all([
+        prisma.booking.aggregate({ where: { bookingDate: { gte: r.start, lt: r.end } }, _sum: { totalAmount: true } }),
+        prisma.payment.aggregate({ where: { paymentDate: { gte: r.start, lt: r.end } }, _sum: { amount: true } }),
+        prisma.expense.aggregate({ where: { expenseDate: { gte: r.start, lt: r.end } }, _sum: { totalAmount: true } }),
+      ]);
+      monthlyFinancials.push({
+        month: label,
+        bookings: Math.round(Number(bk._sum.totalAmount ?? 0) / 100000), // in Lakhs
+        payments: Math.round(Number(pm._sum.amount ?? 0) / 100000),
+        expenses: Math.round(Number(ex._sum.totalAmount ?? 0) / 100000),
+      });
+    }
+
     const sourceTotal = sourceGroups.reduce((s, g) => s + g._count.id, 0);
     const leadSources = sourceGroups
       .sort((a, b) => b._count.id - a._count.id)
@@ -162,11 +220,13 @@ export async function GET() {
       .map((g, i) => ({
         name: SOURCE_LABELS[g.source] ?? g.source,
         value: sourceTotal > 0 ? Math.round((g._count.id / sourceTotal) * 100) : 0,
-        color: SOURCE_COLORS[i] ?? "#94a3b8",
+        color: SOURCE_COLORS[i] ?? "#64748b",
         count: g._count.id,
       }));
 
-    const statusMap = Object.fromEntries(statusGroups.map((g) => [g.status, { count: g._count.id, value: Number(g._sum.bookingAmount ?? 0) }]));
+    const statusMap = Object.fromEntries(
+      statusGroups.map((g) => [g.status, { count: g._count.id, value: Number(g._sum.bookingAmount ?? 0) }])
+    );
     const pipelineTotal = KANBAN_COLUMNS.reduce((s, c) => s + (statusMap[c.key]?.count ?? 0), 0) || 1;
     const pipeline = KANBAN_COLUMNS.map((col) => {
       const row = statusMap[col.key] ?? { count: 0, value: 0 };
@@ -178,6 +238,66 @@ export async function GET() {
         percent: Math.round((row.count / pipelineTotal) * 100),
       };
     });
+
+    // Lead temperature breakdown
+    const tempMap = Object.fromEntries(tempGroups.map((g) => [g.temperature, g._count.id]));
+    const tempTotal = (tempMap.HOT ?? 0) + (tempMap.WARM ?? 0) + (tempMap.COLD ?? 0) || 1;
+    const leadTemperatures = [
+      { key: "HOT", label: "Hot Leads", count: tempMap.HOT ?? 0, percent: Math.round(((tempMap.HOT ?? 0) / tempTotal) * 100), color: "#f43f5e" },
+      { key: "WARM", label: "Warm Leads", count: tempMap.WARM ?? 0, percent: Math.round(((tempMap.WARM ?? 0) / tempTotal) * 100), color: "#f59e0b" },
+      { key: "COLD", label: "Cold Leads", count: tempMap.COLD ?? 0, percent: Math.round(((tempMap.COLD ?? 0) / tempTotal) * 100), color: "#5b45ff" },
+    ];
+
+    // City demand vs inventory
+    const cityMap = new Map<string, { city: string; leads: number; properties: number }>();
+    propCityGroups.forEach((g) => {
+      const city = g.city?.trim() || "Other";
+      const cur = cityMap.get(city) ?? { city, leads: 0, properties: 0 };
+      cur.properties += g._count.id;
+      cityMap.set(city, cur);
+    });
+    leadCityGroups.forEach((g) => {
+      const city = g.preferredLocation?.trim();
+      if (!city) return;
+      const key = city.split(",")[0].trim();
+      const cur = cityMap.get(key) ?? { city: key, leads: 0, properties: 0 };
+      cur.leads += g._count.id;
+      cityMap.set(key, cur);
+    });
+    const cityDemand = Array.from(cityMap.values())
+      .sort((a, b) => b.leads + b.properties - (a.leads + a.properties))
+      .slice(0, 6);
+
+    // Property mix
+    const propTotal = propTypeGroups.reduce((s, g) => s + g._count.id, 0) || 1;
+    const propertyMix = propTypeGroups
+      .sort((a, b) => b._count.id - a._count.id)
+      .map((g, i) => ({
+        name: g.type.replace(/_/g, " "),
+        count: g._count.id,
+        percent: Math.round((g._count.id / propTotal) * 100),
+        color: MIX_COLORS[i % MIX_COLORS.length],
+      }));
+
+    // Agent performance
+    const agentLeaderboard = agentUsers
+      .map((u) => ({
+        id: u.id,
+        name: u.name,
+        role: u.role,
+        avatar: u.avatar,
+        leads: u._count.leads,
+        deals: u._count.deals,
+        bookings: u._count.bookings,
+        siteVisits: u._count.siteVisits,
+        score: u._count.bookings * 5 + u._count.deals * 3 + u._count.siteVisits * 2 + u._count.leads,
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5);
+
+    const bookedLeadsCount = statusMap.BOOKED?.count ?? 0;
+    const conversionRate = totalLeads > 0 ? Math.round(((bookedLeadsCount + closedDeals) / totalLeads) * 1000) / 10 : 0;
+    const avgDealSize = closedDeals > 0 ? Math.round(totalRevenue / closedDeals) : activeDeals > 0 ? Math.round(pipelineValue / activeDeals) : 0;
 
     const activities = [
       ...siteVisits.map((v) => ({
@@ -211,10 +331,24 @@ export async function GET() {
           revenue: pctChange(revThis, revLast),
         },
       },
+      kpis: {
+        conversionRate,
+        pipelineValue,
+        avgDealSize,
+        paymentsCollected,
+        totalBookings,
+        totalProjects,
+        scheduledVisits: scheduledVisitsCount,
+      },
       salesChart,
+      monthlyFinancials,
       leadSources,
       sourceTotal,
       pipeline,
+      leadTemperatures,
+      cityDemand,
+      propertyMix,
+      agentLeaderboard,
       recentLeads: recentLeadsRaw.map((l) => ({
         id: l.id,
         name: l.fullName,
@@ -239,13 +373,31 @@ export async function GET() {
     console.error("Dashboard API error:", err);
     return NextResponse.json({
       stats: {
-        totalLeads: 0, activeDeals: 0, totalProperties: 0, closedDeals: 0, totalRevenue: 0,
+        totalLeads: 0,
+        activeDeals: 0,
+        totalProperties: 0,
+        closedDeals: 0,
+        totalRevenue: 0,
         trends: { leads: 0, deals: 0, properties: 0, closed: 0, revenue: 0 },
       },
+      kpis: {
+        conversionRate: 0,
+        pipelineValue: 0,
+        avgDealSize: 0,
+        paymentsCollected: 0,
+        totalBookings: 0,
+        totalProjects: 0,
+        scheduledVisits: 0,
+      },
       salesChart: [],
+      monthlyFinancials: [],
       leadSources: [],
       sourceTotal: 0,
       pipeline: KANBAN_COLUMNS.map((c) => ({ stage: c.key, label: c.label, count: 0, value: 0, percent: 0 })),
+      leadTemperatures: [],
+      cityDemand: [],
+      propertyMix: [],
+      agentLeaderboard: [],
       recentLeads: [],
       recentProperties: [],
       upcomingActivities: [],

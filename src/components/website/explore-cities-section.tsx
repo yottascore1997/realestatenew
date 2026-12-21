@@ -41,11 +41,11 @@ function CityCard({
         )}
         loading="lazy"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/5" />
-      <div className="absolute inset-0 bg-orange-500/0 transition-colors duration-500 group-hover:bg-orange-500/10" />
-      <div className="absolute bottom-0 left-0 p-3 sm:p-5">
-        <p className="website-type text-base text-white drop-shadow-md sm:text-xl">{city.name}</p>
-        <p className="mt-0.5 text-[10px] font-medium tracking-wide text-white/75 sm:text-[11px]">{city.count} Properties</p>
+      <div className="absolute inset-0 bg-gradient-to-t from-[#151236]/80 via-[#151236]/20 to-transparent" />
+      <div className="absolute inset-0 bg-[#5b45ff]/0 transition-colors duration-500 group-hover:bg-[#5b45ff]/15" />
+      <div className="absolute bottom-0 left-0 p-3.5 sm:p-5">
+        <p className="text-lg font-bold text-white drop-shadow-md sm:text-xl">{city.name}</p>
+        <p className="mt-0.5 text-[11px] font-semibold tracking-wide text-[#d4ccff]">{city.count} Properties</p>
       </div>
     </Link>
   );
@@ -66,8 +66,8 @@ export function ExploreCitiesSection() {
   const gridBottom = [CITIES[4], CITIES[5], CITIES[6]];
 
   return (
-    <section className="bg-white pb-8 pt-3 sm:pb-12 sm:pt-5 lg:pb-14 lg:pt-6">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="bg-white py-10 sm:py-12">
+      <div className="w-full px-4 sm:px-6 lg:px-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -134,10 +134,10 @@ export function ExploreCitiesSection() {
           </div>
         </div>
 
-        <div className="mt-5 text-center sm:mt-7">
+        <div className="mt-6 text-center sm:mt-8">
           <Link
             href="/properties"
-            className="website-type inline-flex w-full max-w-xs items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm text-white transition-colors hover:bg-emerald-700 sm:w-auto sm:max-w-none sm:px-6"
+            className="website-type inline-flex w-full max-w-xs items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FACC15] via-[#FDE047] to-[#EAB308] px-6 py-3 text-sm font-extrabold text-[#151236] shadow-md shadow-[#FACC15]/30 transition-all hover:brightness-105 sm:w-auto sm:max-w-none"
           >
             View All Cities
             <ChevronRight className="h-4 w-4" />

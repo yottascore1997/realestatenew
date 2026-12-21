@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { resolveRecipients, leadPhone } from "@/lib/whatsapp/recipients";
+import { leadPhone } from "@/lib/whatsapp/recipients";
 
 export const dynamic = "force-dynamic";
 

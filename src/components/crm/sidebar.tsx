@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Building2, Users, Contact, CalendarCheck, Calendar,
   UsersRound, Settings, Home, IndianRupee, FolderKanban,
-  UserCog, HardHat, LogOut, X, Rocket, Quote, MessageCircle, type LucideIcon,
+  UserCog, HardHat, LogOut, X, Rocket, Quote, MessageCircle, Bot, type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CRM_NAV, CRM_SETTINGS_NAV } from "@/lib/constants";
@@ -13,7 +13,7 @@ import { BrandLogo } from "@/components/website/brand-logo";
 
 const iconMap: Record<string, LucideIcon> = {
   LayoutDashboard, Building2, Users, Contact, CalendarCheck, Calendar,
-  UsersRound, Settings, IndianRupee, FolderKanban, UserCog, HardHat, Rocket, Quote, MessageCircle,
+  UsersRound, Settings, IndianRupee, FolderKanban, UserCog, HardHat, Rocket, Quote, MessageCircle, Bot,
 };
 
 interface SidebarProps {
@@ -35,8 +35,8 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
         className={cn(
           "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
           active
-            ? "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-900/30"
-            : "text-slate-400 hover:bg-white/5 hover:text-white"
+            ? "bg-gradient-to-r from-[#5b45ff] to-[#4338ca] text-white shadow-lg shadow-[#5b45ff]/30"
+            : "text-indigo-200/75 hover:bg-white/10 hover:text-white"
         )}
       >
         <Icon className={cn("h-4 w-4 shrink-0", active && "drop-shadow-sm")} />
@@ -59,7 +59,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
 
       <aside
         className={cn(
-          "fixed left-0 top-0 z-50 flex h-screen w-64 flex-col bg-[#0c0a1d] text-white transition-transform duration-300 ease-in-out lg:translate-x-0",
+          "fixed left-0 top-0 z-50 flex h-screen w-64 flex-col bg-[#110e2e] text-white transition-transform duration-300 ease-in-out lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
       >

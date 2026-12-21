@@ -185,30 +185,36 @@ export default function LaunchesPage() {
 
   return (
     <div className="space-y-5">
-      <div className="gradient-violet relative overflow-hidden rounded-3xl px-6 py-5 text-white sm:px-8">
-        <div className="bg-grid-faint absolute inset-0 opacity-30" />
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e3deff] bg-white px-5 py-4 shadow-sm sm:px-6">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5b45ff] to-[#4338ca] text-white shadow-md shadow-[#5b45ff]/25">
+            <Rocket className="h-5 w-5" />
+          </span>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-white/70">CRM · Website</p>
-            <h2 className="text-2xl font-extrabold tracking-tight">Featured New Launches</h2>
-            <p className="mt-1 text-sm text-white/75">
-              <span className="font-bold text-white">{launches.length}</span> total ·{" "}
-              <span className="font-bold text-amber-300">{featuredCount}</span> on homepage carousel
+            <span className="inline-flex rounded-full border border-[#d9d2ff] bg-[#f3f1ff] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#5b45ff]">
+              CRM · Website Carousel
+            </span>
+            <h1 className="mt-1 text-xl font-extrabold tracking-tight text-[#151236] sm:text-2xl">
+              Featured <span className="text-[#5b45ff]">New Launches</span>
+            </h1>
+            <p className="text-xs font-medium text-[#5f5d7a]">
+              <span className="font-bold text-[#151236] tabular-nums">{launches.length}</span> total ·{" "}
+              <span className="font-bold text-[#5b45ff] tabular-nums">{featuredCount}</span> on homepage
             </p>
           </div>
-          <button
-            onClick={openAdd}
-            className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-violet-700 shadow-lg transition-transform hover:scale-[1.02]"
-          >
-            <Plus className="h-4 w-4" /> Add Launch
-          </button>
         </div>
+        <button
+          onClick={openAdd}
+          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5b45ff] to-[#4338ca] px-4 py-2 text-xs font-extrabold text-white shadow-md shadow-[#5b45ff]/25 transition hover:brightness-110"
+        >
+          <Plus className="h-4 w-4" /> Add Launch
+        </button>
       </div>
 
-      <div className="rounded-2xl border border-amber-100 bg-amber-50/80 px-4 py-3 text-sm text-amber-900">
-        <p className="font-semibold">Homepage carousel</p>
-        <p className="mt-0.5 text-amber-800/90">
-          Mark launches as <strong>Featured</strong> to show them in the &quot;Featured New Launch&quot; section on the website (up to 4 slides).
+      <div className="rounded-2xl border border-[#d9d2ff] bg-[#f8f7ff] px-4 py-3 text-xs text-[#151236]">
+        <p className="font-extrabold text-[#5b45ff]">Homepage Carousel</p>
+        <p className="mt-0.5 font-medium text-[#5f5d7a]">
+          Mark launches as <strong className="text-[#151236]">Featured</strong> to show them in the &quot;Featured New Launch&quot; section on the website (up to 4 slides).
         </p>
       </div>
 

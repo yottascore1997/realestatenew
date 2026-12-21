@@ -1,14 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  Search, MapPin, Building2, Play, Rocket, X,
-  ShieldCheck, Award, BadgeCheck, Landmark, Home, Store, Wallet,
+  Search,
+  MapPin,
+  Building2,
+  Play,
+  Rocket,
+  X,
+  Award,
+  Home,
+  Store,
+  Wallet,
+  CalendarCheck2,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
 } from "lucide-react";
-import { IconSelect } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import type { HeroSearchData } from "@/lib/website/get-hero-data";
 import { HERO_BUDGET_OPTIONS } from "@/lib/website/get-hero-data";
@@ -22,56 +33,107 @@ const SEARCH_TABS = [
   { key: "commercial", label: "Commercial", icon: Store, href: "/properties" },
 ] as const;
 
-const TRUST_ICONS = { ShieldCheck, Building2, Award, BadgeCheck, Landmark };
+const AVATARS = [
+  "https://i.pravatar.cc/64?img=12",
+  "https://i.pravatar.cc/64?img=33",
+  "https://i.pravatar.cc/64?img=47",
+];
 
-function buildTrustItems(stats: HeroSearchData["stats"]) {
-  const fmt = (n: number, fallback: string) => (n > 0 ? `${n.toLocaleString("en-IN")}+` : fallback);
-  return [
-    { label: "RERA Verified", icon: "ShieldCheck" as const },
-    { label: `${fmt(stats.projectCount, "2000+")} Projects`, icon: "Building2" as const },
-    { label: `${fmt(stats.propertyCount, "1200+")} Properties`, icon: "Award" as const },
-    { label: `${fmt(stats.cityCount, "25+")} Cities`, icon: "BadgeCheck" as const },
-  ];
+interface HeroSlide {
+  id: string;
+  num: string;
+  badge: string;
+  headlineTop: string;
+  accentWord: string;
+  subtitle: string;
+  image: string;
+  href: string;
 }
+
+const HERO_SLIDES: HeroSlide[] = [
+  {
+    id: "villa",
+    num: "01",
+    badge: "Dream · Search · Own",
+    headlineTop: "Discover Spaces That Feel Like",
+    accentWord: "Home",
+    subtitle: "Handpicked RERA-verified residences across top Indian skylines with zero brokerage.",
+    image:
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2400&q=90",
+    href: "/projects",
+  },
+  {
+    id: "skyline",
+    num: "02",
+    badge: "Skyline Collection",
+    headlineTop: "Elevate Life Above the",
+    accentWord: "Horizon",
+    subtitle: "Direct developer pricing on flagship sea-facing and garden towers in Mumbai & Pune.",
+    image:
+      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=2400&q=90",
+    href: "/launches",
+  },
+  {
+    id: "interior",
+    num: "03",
+    badge: "Curated Interiors",
+    headlineTop: "Living Crafted in Natural",
+    accentWord: "Light",
+    subtitle: "Double-height suites, private decks, and bespoke sanctuaries ready for your family.",
+    image:
+      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2400&q=90",
+    href: "/properties",
+  },
+  {
+    id: "resort",
+    num: "04",
+    badge: "Resort Enclaves",
+    headlineTop: "Spaces Built for Modern",
+    accentWord: "Serenity",
+    subtitle: "Explore low-density gated communities, clubhouses, and infinity pool decks.",
+    image:
+      "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=2400&q=90",
+    href: "/launches",
+  },
+];
+
+const SLIDE_MS = 8500;
 
 type HeroSectionProps = {
   heroData: HeroSearchData;
+  onBookVisit?: () => void;
 };
 
-const heroSelectShell =
-  "focus-within:border-orange-400 focus-within:ring-4 focus-within:ring-orange-200 hover:border-orange-300 hover:shadow-[0_4px_16px_rgba(249,115,22,0.12)]";
-
-const heroSelectIcon = "h-4 w-4 shrink-0 text-slate-400 transition-colors group-focus-within:text-orange-500";
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: 0.15 + i * 0.1, duration: 0.7, ease: [0.16, 1, 0.3, 1] },
-  }),
-};
-
-const trustStagger = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.5 } },
-};
-
-const trustItem = {
-  hidden: { opacity: 0, y: 12 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } },
-};
-
-export function HeroSection({ heroData }: HeroSectionProps) {
+export function HeroSection({ heroData, onBookVisit }: HeroSectionProps) {
   const router = useRouter();
+  const [[slideIdx, direction], setSlideState] = useState<[number, number]>([0, 1]);
+  const [isPaused, setIsPaused] = useState(false);
+
   const [activeTab, setActiveTab] = useState("buy");
   const [location, setLocation] = useState("");
   const [propertyType, setPropertyType] = useState("");
   const [budget, setBudget] = useState("");
   const [videoOpen, setVideoOpen] = useState(false);
 
-  const { cities, propertyTypes, stats } = heroData;
-  const trustDisplay = buildTrustItems(stats);
+  const { cities, propertyTypes } = heroData;
+  const activeSlide = HERO_SLIDES[slideIdx] ?? HERO_SLIDES[0];
+
+  useEffect(() => {
+    if (isPaused || videoOpen) return;
+    const id = window.setInterval(() => {
+      setSlideState(([prev]) => [(prev + 1) % HERO_SLIDES.length, 1]);
+    }, SLIDE_MS);
+    return () => window.clearInterval(id);
+  }, [isPaused, videoOpen]);
+
+  const goSlide = (dir: -1 | 1) => {
+    setSlideState(([prev]) => [(prev + dir + HERO_SLIDES.length) % HERO_SLIDES.length, dir]);
+  };
+
+  const selectSlide = (nextIdx: number) => {
+    if (nextIdx === slideIdx) return;
+    setSlideState([nextIdx, nextIdx > slideIdx ? 1 : -1]);
+  };
 
   const handleSearch = () => {
     const tab = SEARCH_TABS.find((t) => t.key === activeTab);
@@ -80,9 +142,7 @@ export function HeroSection({ heroData }: HeroSectionProps) {
     if (propertyType) params.set("type", propertyType);
     if (budget) params.set("budget", budget);
 
-    if (activeTab === "rent") {
-      params.set("status", "FOR_RENT");
-    } else if (activeTab === "commercial") {
+    if (activeTab === "commercial") {
       params.set("status", "FOR_SALE");
       if (!propertyType) params.set("type", "COMMERCIAL");
     } else if (activeTab === "buy") {
@@ -94,224 +154,472 @@ export function HeroSection({ heroData }: HeroSectionProps) {
   };
 
   return (
-    <section className="relative">
-      {/* Hero + video — reduced height */}
-      <div className="relative min-h-[460px] overflow-hidden sm:min-h-[500px] lg:min-h-[520px]">
-        <motion.div
-          className="absolute inset-0"
-          initial={{ scale: 1.08 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 8, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <video className="h-full w-full object-cover" src={VIDEO_URL} autoPlay loop muted playsInline />
-        </motion.div>
-
-        {/* Subtle bottom-only overlay for text readability — not a white wash */}
-        <div className="hero-video-overlay pointer-events-none absolute inset-0" />
-
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-4 pt-8 sm:px-6 sm:pt-10 sm:pb-5 lg:px-8 lg:pt-12">
-          <motion.div
-            custom={0}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            className="relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-orange-400/30 bg-black/35 px-3.5 py-1.5 shadow-lg backdrop-blur-md"
-          >
-            <div className="hero-badge-shine pointer-events-none absolute inset-0" />
+    <section
+      className="bg-white"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
+      {/* FULL-BLEED OPEN ARCHITECTURAL HERO SLIDER */}
+      <div className="relative w-full overflow-hidden bg-[#151236]">
+        <div className="relative flex min-h-[520px] flex-col justify-between sm:min-h-[560px] lg:min-h-[580px]">
+          <AnimatePresence initial={false} mode="popLayout">
             <motion.div
-              animate={{ rotate: [0, 8, -8, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              key={activeSlide.id}
+              initial={{ x: direction * 90, opacity: 0.25, scale: 1.04 }}
+              animate={{ x: 0, opacity: 1, scale: 1 }}
+              exit={{ x: -direction * 90, opacity: 0 }}
+              transition={{
+                x: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+                opacity: { duration: 0.55 },
+                scale: { duration: 6, ease: [0.16, 1, 0.3, 1] },
+              }}
+              className="absolute inset-0 will-change-transform"
             >
-              <ShieldCheck className="relative h-3.5 w-3.5 text-orange-400" strokeWidth={2} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activeSlide.image}
+                alt={activeSlide.accentWord}
+                className="h-full w-full object-cover object-center brightness-[0.98] contrast-[1.06]"
+              />
             </motion.div>
-            <span className="website-badge-text relative text-orange-50">
-              India&apos;s Most Trusted Real Estate Platform
-            </span>
+          </AnimatePresence>
+
+          {/* Rich Deep-Indigo Editorial Gradient Overlay */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(95deg, rgba(17,14,46,0.92) 0%, rgba(21,18,54,0.78) 42%, rgba(21,18,54,0.36) 72%, rgba(21,18,54,0.18) 100%)",
+            }}
+          />
+
+          {/* Edge Slider Arrows (Desktop) */}
+          <button
+            type="button"
+            onClick={() => goSlide(-1)}
+            aria-label="Previous hero slide"
+            className="absolute left-3 top-1/2 z-30 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#151236]/75 text-white shadow-xl backdrop-blur-md transition hover:scale-105 hover:bg-[#5b45ff] md:flex"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => goSlide(1)}
+            aria-label="Next hero slide"
+            className="absolute right-3 top-[22%] z-30 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#151236]/75 text-white shadow-xl backdrop-blur-md transition hover:scale-105 hover:bg-[#5b45ff] md:flex"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+
+          {/* BOTTOM-ANCHORED SMART TRIYARDS ADVISOR FLUSH TO FAR RIGHT EDGE */}
+          <motion.div
+            initial={{ opacity: 0, x: 24, y: 20 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            transition={{ delay: 0.3, duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="pointer-events-none absolute bottom-0 right-0 z-20 hidden select-none lg:block"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/triyards-hero-girl.png"
+              alt="Triyards Property Advisor presenting key of your home"
+              className="h-[455px] w-auto object-contain object-bottom drop-shadow-[0_18px_38px_rgba(10,8,34,0.55)] xl:h-[495px]"
+            />
           </motion.div>
 
-          <motion.h1
-            custom={1}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            className="hero-text-shadow website-type mt-4 max-w-2xl text-[2rem] leading-[1.15] text-white sm:mt-5 sm:text-[2.75rem] lg:text-[3rem]"
-          >
-            Find Your{" "}
-            <motion.span
-              className="hero-dream-glow inline-block mx-1.5 px-3.5 py-0.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black shadow-lg shadow-orange-500/30 text-[0.9em]"
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.45, duration: 0.6, type: "spring", stiffness: 200 }}
-            >
-              Dream
-            </motion.span> {" "}
-            Property
-          </motion.h1>
+          {/* TOP META BAR */}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-10 sm:pt-6">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeSlide.badge}
+                initial={{ opacity: 0, y: -10, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-3.5 py-1.5 backdrop-blur-md"
+              >
+                <Home className="h-3.5 w-3.5 text-[#a998ff]" />
+                <span className="text-xs font-bold text-white">
+                  {activeSlide.badge}
+                </span>
+              </motion.div>
+            </AnimatePresence>
 
-          <motion.p
-            custom={2}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            className="hero-subtitle-glow website-body-text mt-2.5 max-w-md text-orange-50/90 sm:mt-3 sm:text-[15px]"
-          >
-            Premium properties across{" "}
-            {stats.cityCount > 0 ? `${stats.cityCount} cities` : "top cities"} —{" "}
-            {stats.propertyCount > 0
-              ? `${stats.propertyCount.toLocaleString("en-IN")}+ listings from database`
-              : "trusted builders & outstanding experiences"}
-          </motion.p>
-
-          <motion.div
-            custom={2.5}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            className="mt-4 flex flex-wrap items-center gap-2.5 sm:mt-5 sm:gap-3"
-          >
-            <motion.button
-              type="button"
-              onClick={() => setVideoOpen(true)}
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.98 }}
-              className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/10 py-1.5 pl-1.5 pr-4 text-sm font-semibold text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/20"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-500 shadow-[0_0_16px_rgba(249,115,22,0.45)]">
-                <Play className="ml-0.5 h-3.5 w-3.5 fill-white text-white" />
-              </span>
-              Watch Video
-            </motion.button>
-            <Link
-              href="/properties"
-              className="inline-flex items-center gap-2 rounded-full bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_4px_16px_rgba(249,115,22,0.35)] transition-all hover:bg-orange-600"
-            >
-              <Home className="h-4 w-4" />
-              Explore Properties
-            </Link>
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/20 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:bg-black/35"
-            >
-              <Rocket className="h-4 w-4 text-orange-300" />
-              New Projects
-            </Link>
-          </motion.div>
-
-          <motion.div
-            custom={3}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            whileHover={{ y: -3 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="mt-6 w-full max-w-5xl rounded-2xl bg-white/95 shadow-[0_12px_48px_rgba(0,0,0,0.18)] ring-1 ring-white/60 backdrop-blur-sm sm:mt-7"
-          >
-            <div className="flex overflow-x-auto border-b border-slate-100">
-              {SEARCH_TABS.map(({ key, label, icon: Icon }, idx) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setActiveTab(key)}
-                  className={cn(
-                    "relative flex shrink-0 items-center gap-2.5 px-5 py-3 text-sm transition-all duration-300 sm:px-6",
-                    idx < SEARCH_TABS.length - 1 && "border-r border-slate-100",
-                    activeTab === key ? "font-semibold text-[#0f1729]" : "font-medium text-slate-400 hover:text-slate-600"
-                  )}
-                >
-                  {activeTab === key ? (
-                    <motion.span
-                      layoutId="hero-tab-dot"
-                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500"
-                      transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            <div className="flex items-center gap-2.5">
+              {/* Trusted Pill */}
+              <div className="hidden items-center gap-2.5 rounded-full border border-white/25 bg-[#151236]/70 px-3.5 py-1.5 backdrop-blur-md sm:inline-flex">
+                <div className="flex -space-x-1.5">
+                  {AVATARS.map((src, i) => (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      key={i}
+                      src={src}
+                      alt=""
+                      className="h-6 w-6 rounded-full border-2 border-[#151236] object-cover"
                     />
-                  ) : (
-                    <span className="h-1.5 w-1.5 shrink-0" aria-hidden />
-                  )}
-                  <Icon className={cn("h-4 w-4 transition-colors", activeTab === key ? "text-orange-500" : "text-slate-300")} strokeWidth={1.75} />
-                  {label}
+                  ))}
+                </div>
+                <span className="text-[11px] font-bold text-white">
+                  Trusted by 25K+ Families
+                </span>
+              </div>
+
+              {/* Mobile Prev-Next Pills + Counter */}
+              <div className="flex items-center gap-1.5 rounded-full border border-white/20 bg-[#151236]/75 px-2 py-1 backdrop-blur-md md:hidden">
+                <button
+                  type="button"
+                  onClick={() => goSlide(-1)}
+                  aria-label="Previous slide"
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-white transition hover:bg-[#5b45ff]"
+                >
+                  <ChevronLeft className="h-4 w-4" />
                 </button>
-              ))}
+                <span className="px-1 text-[11px] font-extrabold text-white tabular-nums">
+                  {activeSlide.num} / 0{HERO_SLIDES.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => goSlide(1)}
+                  aria-label="Next slide"
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-white transition hover:bg-[#5b45ff]"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* MAIN 2-COLUMN HERO BODY: LEFT HEADLINE + SEARCH BOX ON LEFT OF BOTTOM-RIGHT ADVISOR */}
+          <div className="relative z-10 px-5 py-6 sm:px-10 lg:px-12 xl:px-14">
+            <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-4">
+              {/* LEFT EDITORIAL HEADLINE WITH SLOW FALLING LETTERS */}
+              <div className="lg:col-span-5">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeSlide.id}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    variants={{
+                      hidden: {},
+                      visible: { transition: { staggerChildren: 0.055 } },
+                      exit: {
+                        opacity: 0,
+                        y: 14,
+                        filter: "blur(6px)",
+                        transition: { duration: 0.25, ease: "easeIn" },
+                      },
+                    }}
+                  >
+                    <h1 className="text-[2rem] font-extrabold leading-[1.12] tracking-tight text-white drop-shadow-sm sm:text-[2.85rem] lg:text-[3.35rem]">
+                      {activeSlide.headlineTop.split(" ").map((word, wIdx) => (
+                        <span
+                          key={`${activeSlide.id}-w-${wIdx}`}
+                          className="mr-[0.26em] inline-block whitespace-nowrap align-bottom"
+                        >
+                          {word.split("").map((char, cIdx) => (
+                            <motion.span
+                              key={`${activeSlide.id}-w-${wIdx}-c-${cIdx}`}
+                              className="inline-block will-change-transform"
+                              variants={{
+                                hidden: {
+                                  y: -96,
+                                  opacity: 0,
+                                  rotateZ: -6,
+                                  scale: 1.12,
+                                  filter: "blur(6px)",
+                                },
+                                visible: {
+                                  y: 0,
+                                  opacity: 1,
+                                  rotateZ: 0,
+                                  scale: 1,
+                                  filter: "blur(0px)",
+                                  transition: {
+                                    type: "spring",
+                                    stiffness: 115,
+                                    damping: 14,
+                                    mass: 1.05,
+                                  },
+                                },
+                              }}
+                            >
+                              {char}
+                            </motion.span>
+                          ))}
+                        </span>
+                      ))}{" "}
+                      <span className="relative inline-block whitespace-nowrap pb-2 align-bottom">
+                        {activeSlide.accentWord.split("").map((char, cIdx) => (
+                          <motion.span
+                            key={`${activeSlide.id}-accent-${cIdx}`}
+                            className="inline-block bg-gradient-to-b from-white via-[#d8ccff] to-[#9b87ff] bg-clip-text text-transparent drop-shadow-[0_4px_18px_rgba(155,135,255,0.45)] will-change-transform"
+                            variants={{
+                              hidden: {
+                                y: -110,
+                                opacity: 0,
+                                rotateZ: 6,
+                                scale: 1.18,
+                                filter: "blur(8px)",
+                              },
+                              visible: {
+                                y: 0,
+                                opacity: 1,
+                                rotateZ: 0,
+                                scale: 1,
+                                filter: "blur(0px)",
+                                transition: {
+                                  type: "spring",
+                                  stiffness: 110,
+                                  damping: 13,
+                                  mass: 1.1,
+                                },
+                              },
+                            }}
+                          >
+                            {char}
+                          </motion.span>
+                        ))}
+                        <svg
+                          viewBox="0 0 180 14"
+                          className="absolute bottom-0 left-0 h-2.5 w-full text-[#7c66ff]"
+                          preserveAspectRatio="none"
+                          aria-hidden
+                        >
+                          <motion.path
+                            d="M2 10 Q 90 1 178 9"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                            strokeLinecap="round"
+                            initial={{ pathLength: 0, opacity: 0 }}
+                            animate={{ pathLength: 1, opacity: 1 }}
+                            transition={{
+                              pathLength: { delay: 1.55, duration: 0.75, ease: [0.16, 1, 0.3, 1] },
+                              opacity: { delay: 1.55, duration: 0.25 },
+                            }}
+                          />
+                        </svg>
+                      </span>
+                    </h1>
+
+                    <motion.p
+                      variants={{
+                        hidden: { opacity: 0, y: 14, filter: "blur(6px)" },
+                        visible: {
+                          opacity: 1,
+                          y: 0,
+                          filter: "blur(0px)",
+                          transition: { delay: 1.4, duration: 0.65, ease: [0.16, 1, 0.3, 1] },
+                        },
+                      }}
+                      className="mt-4 max-w-md text-xs font-medium leading-relaxed text-indigo-100/90 sm:text-sm"
+                    >
+                      {activeSlide.subtitle}
+                    </motion.p>
+                  </motion.div>
+                </AnimatePresence>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.42, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  className="mt-6 flex flex-wrap items-center gap-2.5"
+                >
+                  <Link
+                    href={activeSlide.href}
+                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FACC15] via-[#FDE047] to-[#EAB308] px-5 py-2.5 text-xs font-extrabold text-[#151236] shadow-[0_10px_28px_rgba(250,204,21,0.4)] transition-all hover:brightness-105 sm:text-sm"
+                  >
+                    <Award className="h-4 w-4 text-[#151236]" />
+                    Explore Projects
+                  </Link>
+                  {onBookVisit && (
+                    <button
+                      type="button"
+                      onClick={onBookVisit}
+                      className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-extrabold text-[#151236] shadow-md transition-colors hover:bg-[#f3f1ff] sm:text-sm"
+                    >
+                      <CalendarCheck2 className="h-4 w-4 text-[#5b45ff]" />
+                      Schedule Visit
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setVideoOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3.5 py-2.5 text-xs font-bold text-white backdrop-blur-md transition hover:bg-white/25"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-white text-white" />
+                    Watch Film
+                  </button>
+                </motion.div>
+              </div>
+
+              {/* SEARCH CARD SITS ON LEFT OF THE RIGHT-ANCHORED ADVISOR */}
+              <div className="lg:col-span-7 lg:pr-[245px] xl:pr-[275px]">
+                <motion.div
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative z-10 mx-auto w-full max-w-md rounded-3xl border border-[#d9d2ff] bg-white/95 p-5 shadow-[0_24px_60px_rgba(17,14,46,0.38)] backdrop-blur-xl lg:ml-auto lg:mr-0 lg:max-w-[385px]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f3f1ff] text-[#5b45ff]">
+                        <Sparkles className="h-3.5 w-3.5" />
+                      </span>
+                      <p className="text-sm font-extrabold text-[#151236]">
+                        Find Your Property
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-[#f3f1ff] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#5b45ff]">
+                      Zero Brokerage
+                    </span>
+                  </div>
+
+                  {/* Buy / New Projects / Commercial Segmented Tabs */}
+                  <div className="mt-3.5 grid grid-cols-3 gap-1 rounded-2xl border border-[#ece9fc] bg-[#f8f7ff] p-1">
+                    {SEARCH_TABS.map(({ key, label, icon: Icon }) => {
+                      const act = activeTab === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setActiveTab(key)}
+                          className={cn(
+                            "inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-[11px] font-bold transition-all",
+                            act
+                              ? "bg-[#151236] text-white shadow-sm"
+                              : "text-[#5f5d7a] hover:bg-white hover:text-[#5b45ff]"
+                          )}
+                        >
+                          <Icon className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Search Fields */}
+                  <div className="mt-3.5 space-y-2.5">
+                    <label className="flex items-center gap-3 rounded-2xl border border-[#e3deff] bg-[#faf9ff] px-3.5 py-2.5 transition focus-within:border-[#5b45ff] focus-within:bg-white">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f2eeff] text-[#5b45ff]">
+                        <MapPin className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5f5d7a]">
+                          Location
+                        </span>
+                        <select
+                          aria-label="Select City"
+                          value={location}
+                          onChange={(e) => setLocation(e.target.value)}
+                          className="w-full bg-transparent text-xs font-extrabold text-[#151236] outline-none"
+                        >
+                          <option value="">All Cities</option>
+                          {cities.map((c) => (
+                            <option key={c} value={c}>
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </label>
+
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <label className="flex items-center gap-2.5 rounded-2xl border border-[#e3deff] bg-[#faf9ff] px-3 py-2.5 transition focus-within:border-[#5b45ff] focus-within:bg-white">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f2eeff] text-[#5b45ff]">
+                          <Building2 className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5f5d7a]">
+                            Property Type
+                          </span>
+                          <select
+                            aria-label="Property Type"
+                            value={propertyType}
+                            onChange={(e) => setPropertyType(e.target.value)}
+                            className="w-full bg-transparent text-xs font-extrabold text-[#151236] outline-none"
+                          >
+                            <option value="">Any Type</option>
+                            {propertyTypes.map(({ value, label, count }) => (
+                              <option key={value} value={value}>
+                                {label}
+                                {count > 0 ? ` (${count})` : ""}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </label>
+
+                      <label className="flex items-center gap-2.5 rounded-2xl border border-[#e3deff] bg-[#faf9ff] px-3 py-2.5 transition focus-within:border-[#5b45ff] focus-within:bg-white">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f2eeff] text-[#5b45ff]">
+                          <Wallet className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5f5d7a]">
+                            Price Range
+                          </span>
+                          <select
+                            aria-label="Select Budget"
+                            value={budget}
+                            onChange={(e) => setBudget(e.target.value)}
+                            className="w-full bg-transparent text-xs font-extrabold text-[#151236] outline-none"
+                          >
+                            {HERO_BUDGET_OPTIONS.map(({ value, label }) => (
+                              <option key={value || "any"} value={value}>
+                                {label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Primary Search Button */}
+                  <button
+                    type="button"
+                    onClick={handleSearch}
+                    className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FACC15] via-[#FDE047] to-[#EAB308] px-6 text-xs font-extrabold text-[#151236] shadow-[0_10px_28px_rgba(250,204,21,0.38)] transition-all hover:brightness-105 sm:text-sm"
+                  >
+                    <Search className="h-4 w-4" strokeWidth={2.5} />
+                    Search Properties
+                  </button>
+                </motion.div>
+              </div>
+            </div>
+          </div>
+
+          {/* BOTTOM CLEAN SLIDE SWITCHER STRIP */}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-5 pb-4 sm:px-10 sm:pb-6 lg:pr-[300px] xl:pr-[335px]">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {HERO_SLIDES.map((s, idx) => {
+                const active = idx === slideIdx;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => selectSlide(idx)}
+                    className={cn(
+                      "rounded-full border px-3 py-1 text-[11px] font-bold backdrop-blur-md transition-all",
+                      active
+                        ? "border-[#a998ff] bg-[#5b45ff] text-white shadow-md shadow-[#5b45ff]/35"
+                        : "border-white/25 bg-[#151236]/65 text-indigo-100 hover:border-white/50 hover:bg-[#151236]/85"
+                    )}
+                  >
+                    <span className="tabular-nums opacity-80">{s.num}</span> · {s.accentWord}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-stretch sm:p-4">
-              <IconSelect
-                icon={<MapPin className={heroSelectIcon} strokeWidth={1.75} />}
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                shellClassName={cn(heroSelectShell, "flex-1")}
-              >
-                <option value="">Select City</option>
-                {cities.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </IconSelect>
-
-              <IconSelect
-                icon={<Building2 className={heroSelectIcon} strokeWidth={1.75} />}
-                value={propertyType}
-                onChange={(e) => setPropertyType(e.target.value)}
-                shellClassName={cn(heroSelectShell, "flex-1")}
-              >
-                <option value="">All Type</option>
-                {propertyTypes.map(({ value, label, count }) => (
-                  <option key={value} value={value}>
-                    {label}{count > 0 ? ` (${count})` : ""}
-                  </option>
-                ))}
-              </IconSelect>
-
-              <IconSelect
-                icon={<Wallet className={heroSelectIcon} strokeWidth={1.75} />}
-                value={budget}
-                onChange={(e) => setBudget(e.target.value)}
-                shellClassName={cn(heroSelectShell, "flex-1")}
-              >
-                {HERO_BUDGET_OPTIONS.map(({ value, label }) => (
-                  <option key={value || "any"} value={value}>{label}</option>
-                ))}
-              </IconSelect>
-
-              <motion.button
-                type="button"
-                onClick={handleSearch}
-                whileHover={{ scale: 1.02, boxShadow: "0 8px 24px rgba(249,115,22,0.4)" }}
-                whileTap={{ scale: 0.98 }}
-                className="flex h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-8 text-sm font-semibold text-white shadow-[0_4px_16px_rgba(249,115,22,0.35)] sm:min-w-[190px]"
-              >
-                <Search className="h-4 w-4" strokeWidth={2.5} />
-                Search Properties
-              </motion.button>
-            </div>
-          </motion.div>
+            <span className="hidden rounded-full border border-white/20 bg-[#151236]/65 px-2.5 py-1 text-[10px] font-bold text-indigo-100 backdrop-blur-md sm:inline-block tabular-nums">
+              Slide {activeSlide.num} of 0{HERO_SLIDES.length}
+            </span>
+          </div>
         </div>
       </div>
 
-      {/* Trust bar — 4 items, black strip */}
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        variants={trustStagger}
-        className="relative z-10 bg-[#0a0a0a]"
-      >
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-3 gap-y-2.5 px-4 py-3 sm:gap-x-4 sm:py-3.5 sm:px-6 lg:grid-cols-4 lg:px-8">
-          {trustDisplay.map(({ label, icon }) => {
-            const Icon = TRUST_ICONS[icon as keyof typeof TRUST_ICONS] ?? ShieldCheck;
-            return (
-              <motion.div
-                key={label}
-                variants={trustItem}
-                className="flex items-center gap-2 sm:justify-center sm:gap-2.5"
-              >
-                <Icon className="h-4 w-4 shrink-0 text-orange-400 sm:h-[18px] sm:w-[18px]" strokeWidth={1.75} />
-                <span className="text-[11px] font-semibold tracking-wide text-white sm:text-xs">{label}</span>
-              </motion.div>
-            );
-          })}
-        </div>
-      </motion.div>
-
-      {/* Watch video modal */}
+      {/* WATCH FILM MODAL */}
       {videoOpen && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
@@ -321,13 +629,13 @@ export function HeroSection({ heroData }: HeroSectionProps) {
           aria-label="Property showcase video"
         >
           <div
-            className="relative w-full max-w-4xl overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/10"
+            className="relative w-full max-w-4xl overflow-hidden rounded-2xl ring-1 ring-white/15"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setVideoOpen(false)}
-              className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/70"
+              className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80"
               aria-label="Close video"
             >
               <X className="h-5 w-5" />

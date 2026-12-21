@@ -54,31 +54,31 @@ export function Header({ title, onMenuClick }: HeaderProps) {
   const avatar = user?.avatar || `https://i.pravatar.cc/150?u=${user?.email ?? "user"}`;
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-slate-200/80 bg-white/80 px-4 backdrop-blur-xl sm:h-16 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[#e3deff] bg-white/95 px-4 backdrop-blur-xl sm:h-16 sm:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
         <button
           type="button"
           aria-label="Open menu"
           onClick={onMenuClick}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition-colors hover:bg-violet-50 hover:text-violet-600 lg:hidden"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#e3deff] text-[#151236] transition-colors hover:bg-[#f2eeff] hover:text-[#5b45ff] lg:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
-        {title && <h1 className="truncate text-base font-bold text-slate-900 sm:text-lg">{title}</h1>}
+        {title && <h1 className="truncate text-base font-bold text-[#151236] sm:text-lg">{title}</h1>}
         <div className="relative hidden md:block">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5b45ff]" />
           <input
             type="search"
             placeholder="Search leads, properties, deals..."
-            className="h-10 w-80 rounded-xl border border-slate-200 bg-slate-50/80 pl-10 pr-4 text-sm outline-none transition-all focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+            className="h-10 w-80 rounded-xl border border-[#e3deff] bg-[#f8f7ff] pl-10 pr-4 text-sm font-medium text-[#151236] placeholder:text-[#64627f] outline-none transition-all focus:border-[#5b45ff] focus:bg-white focus:ring-4 focus:ring-[#5b45ff]/15"
           />
         </div>
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
         <Link href="/crm/leads/new">
-          <button className="flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-2.5 text-sm font-semibold text-white shadow-md shadow-violet-200 transition-all hover:brightness-110 sm:px-3.5">
-            <Plus className="h-4 w-4" /> <span className="hidden sm:inline">New</span>
+          <button className="flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5b45ff] to-[#4338ca] px-3 text-sm font-semibold text-white shadow-md shadow-[#5b45ff]/25 transition-all hover:brightness-110 sm:px-4">
+            <Plus className="h-4 w-4" /> <span className="hidden sm:inline">Add Lead</span>
           </button>
         </Link>
         <button className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition-colors hover:bg-violet-50 hover:text-violet-600">

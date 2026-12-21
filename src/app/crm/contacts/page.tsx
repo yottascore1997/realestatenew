@@ -40,24 +40,30 @@ export default function ContactsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="gradient-violet relative overflow-hidden rounded-3xl px-6 py-5 text-white sm:px-8">
-        <div className="bg-grid-faint absolute inset-0 opacity-30" />
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e3deff] bg-white px-5 py-4 shadow-sm sm:px-6">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5b45ff] to-[#4338ca] text-white shadow-md shadow-[#5b45ff]/25">
+            <Contact className="h-5 w-5" />
+          </span>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-white/70">CRM · Directory</p>
-            <h2 className="text-2xl font-extrabold tracking-tight">Contacts</h2>
-            <p className="mt-1 text-sm text-white/75">
-              <span className="font-bold text-white">{contacts.length}</span> enquiries from website & CRM
+            <span className="inline-flex rounded-full border border-[#d9d2ff] bg-[#f3f1ff] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#5b45ff]">
+              CRM · Directory
+            </span>
+            <h1 className="mt-1 text-xl font-extrabold tracking-tight text-[#151236] sm:text-2xl">
+              Website <span className="text-[#5b45ff]">Contacts</span>
+            </h1>
+            <p className="text-xs font-medium text-[#5f5d7a]">
+              <span className="font-bold text-[#151236] tabular-nums">{contacts.length}</span> verified enquiries synced from website
             </p>
           </div>
-          <button
-            type="button"
-            onClick={load}
-            className="flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/25"
-          >
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
         </div>
+        <button
+          type="button"
+          onClick={load}
+          className="flex items-center gap-2 rounded-xl border border-[#e3deff] bg-[#f8f7ff] px-4 py-2 text-xs font-bold text-[#151236] transition hover:border-[#5b45ff] hover:text-[#5b45ff]"
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> Refresh
+        </button>
       </div>
 
       {loading ? (

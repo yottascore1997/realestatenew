@@ -31,11 +31,11 @@ module.exports = {
         royal: "#7C3AED",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
-        heading: ["var(--font-poppins)", "var(--font-inter)", "system-ui", "sans-serif"],
-        serif: ["var(--font-playfair)", "Georgia", "serif"],
+        sans: ["var(--font-jakarta)", "var(--font-inter)", "system-ui", "sans-serif"],
+        heading: ["var(--font-jakarta)", "var(--font-poppins)", "system-ui", "sans-serif"],
+        serif: ["var(--font-jakarta)", "var(--font-playfair)", "Georgia", "serif"],
         script: ["var(--font-script)", "cursive"],
-        geist: ["Geist", "var(--font-inter)", "system-ui", "sans-serif"],
+        geist: ["var(--font-jakarta)", "Geist", "system-ui", "sans-serif"],
       },
       keyframes: {
         fadeSlideUp: {

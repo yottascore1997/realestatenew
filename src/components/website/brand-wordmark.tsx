@@ -7,23 +7,23 @@ type BrandWordmarkProps = {
   theme?: "dark" | "light";
 };
 
-/** Matches hero "Find Your Dream Property" — Inter semibold + orange accent on "yards" */
 export function BrandWordmark({ className, size = "default", theme = "dark" }: BrandWordmarkProps) {
   const isLight = theme === "light";
   return (
     <span
       className={cn(
-        "website-type font-semibold tracking-wide",
+        "font-sans font-extrabold tracking-tight",
         size === "default" && "text-lg",
-        isLight && "hero-text-shadow",
         className
       )}
     >
-      <span className={isLight ? "text-white" : "text-[#0f1729]"}>Tri</span>
+      <span className={isLight ? "text-white" : "text-[#151236]"}>Tri</span>
       <span
         className={cn(
-          "inline-block text-[1.05em] text-orange-400",
-          isLight ? "hero-dream-glow" : "brand-accent-glow-light"
+          "bg-gradient-to-r bg-clip-text text-transparent",
+          isLight
+            ? "from-[#d8ccff] via-[#a998ff] to-[#818cf8]"
+            : "from-[#5b45ff] via-[#6d4aff] to-[#4338ca]"
         )}
       >
         yards

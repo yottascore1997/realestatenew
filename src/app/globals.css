@@ -7,8 +7,8 @@
 }
 
 body {
-  @apply bg-cream text-navy;
-  font-family: var(--font-inter), "Inter", sans-serif;
+  @apply bg-white text-[#151236];
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -110,11 +110,11 @@ body {
 
 /* ---------- CRM premium UI ---------- */
 .gradient-violet {
-  background: linear-gradient(135deg, #6366f1 0%, #7c3aed 55%, #8b5cf6 100%);
+  background: linear-gradient(135deg, #151236 0%, #2b2079 48%, #5b45ff 100%);
 }
 
 .gradient-violet-soft {
-  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+  background: linear-gradient(135deg, #f3f1ff 0%, #ece9fc 100%);
 }
 
 .text-violet-gradient {
@@ -125,16 +125,16 @@ body {
 }
 
 .crm-card {
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 30px -16px rgba(99, 102, 241, 0.25);
+  box-shadow: 0 2px 6px rgba(21, 18, 54, 0.05), 0 14px 34px -18px rgba(91, 69, 255, 0.24);
 }
 
 .crm-card-hover {
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
 .crm-card-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 20px 44px -18px rgba(99, 102, 241, 0.45);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 42px -18px rgba(91, 69, 255, 0.36);
 }
 
 .crm-glow {
@@ -488,33 +488,33 @@ body {
 }
 
 .section-orange {
-  background-color: #fffbf7;
-  background-image: radial-gradient(ellipse 70% 50% at 20% 0%, rgba(249, 115, 22, 0.07) 0%, transparent 55%);
+  background-color: #f8f7ff;
+  background-image: radial-gradient(ellipse 70% 50% at 20% 0%, rgba(91, 69, 255, 0.06) 0%, transparent 55%);
 }
 
 .section-purple {
-  background-color: #faf8ff;
-  background-image: radial-gradient(ellipse 70% 50% at 80% 0%, rgba(124, 58, 237, 0.07) 0%, transparent 55%);
+  background-color: #ffffff;
+  background-image: radial-gradient(ellipse 70% 50% at 80% 0%, rgba(91, 69, 255, 0.05) 0%, transparent 55%);
 }
 
 .section-purple-dark {
-  background: linear-gradient(180deg, #1e1035 0%, #2d1b69 50%, #1a0f30 100%);
+  background: linear-gradient(135deg, #1a1546 0%, #3d2bb3 55%, #5b45ff 100%);
 }
 
 .eyebrow-orange {
-  @apply font-sans text-[11px] font-semibold tracking-wide inline-flex items-center gap-2 text-orange-600;
+  @apply font-sans text-[11px] font-bold uppercase tracking-[0.2em] inline-flex items-center gap-2 text-[#5b45ff];
 }
 
 .eyebrow-purple {
-  @apply font-sans text-[11px] font-semibold tracking-wide inline-flex items-center gap-2 text-violet-600;
+  @apply font-sans text-[11px] font-bold uppercase tracking-[0.2em] inline-flex items-center gap-2 text-[#5b45ff];
 }
 
 .accent-bar-orange {
-  @apply mt-3 h-0.5 w-12 rounded-full bg-orange-500;
+  @apply mt-3 h-0.5 w-14 rounded-full bg-[#5b45ff];
 }
 
 .accent-bar-purple {
-  @apply mt-3 h-0.5 w-12 rounded-full bg-violet-500;
+  @apply mt-3 h-0.5 w-14 rounded-full bg-[#5b45ff];
 }
 
 .text-gold-premium {
@@ -617,13 +617,14 @@ body {
   @apply font-heading text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl lg:text-[2rem] leading-[1.2];
 }
 
-/* Beyond Space–style section headings: bold Poppins + purple→cyan accent */
+/* Clean royal violet-indigo section headings */
 .website-section-title {
-  @apply font-heading text-2xl font-black tracking-tight text-[#111827] sm:text-3xl lg:text-[2rem] leading-[1.2];
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  @apply text-2xl font-extrabold tracking-tight text-[#0f172a] sm:text-3xl lg:text-[2.25rem] leading-[1.15];
 }
 
 .website-section-title-accent {
-  background: linear-gradient(90deg, #8b5cf6 0%, #a855f7 42%, #06b6d4 100%);
+  background: linear-gradient(120deg, #5b45ff 0%, #7c3aed 60%, #6d28d9 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -631,7 +632,7 @@ body {
 }
 
 .website-section-desc {
-  @apply font-sans text-base font-normal leading-relaxed text-gray-600 sm:text-lg;
+  @apply font-sans text-base font-normal leading-relaxed text-slate-600 sm:text-lg;
 }
 
 @keyframes premium-shimmer {
@@ -656,30 +657,30 @@ body {
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* ── Website typography — hero badge style (Inter semibold, tracking-wide) ── */
+/* ── Website typography — Plus Jakarta Sans across UI & headings ── */
 .website-theme {
-  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
   @apply antialiased;
 }
 
 .website-type {
-  @apply font-sans font-semibold tracking-wide;
+  @apply font-sans font-semibold tracking-tight;
 }
 
 .website-badge-text {
-  @apply font-sans text-[11px] font-semibold tracking-wide;
+  @apply font-sans text-[11px] font-bold tracking-wider;
 }
 
 .website-body-text {
-  @apply font-sans text-sm font-medium tracking-wide;
+  @apply font-sans text-sm font-medium;
 }
 
 .website-theme :where(h1, h2, h3, h4, h5, h6) {
-  @apply font-sans font-semibold tracking-wide;
+  @apply font-sans tracking-tight;
 }
 
 .website-theme :where(p, li, label, input, select, textarea) {
-  @apply font-sans tracking-wide;
+  @apply font-sans;
 }
 
 /* Premium native select — dropdown list styling (browser-dependent) */
@@ -726,9 +727,13 @@ select option:hover {
   box-shadow: 0 0 0 4px rgb(139 92 246 / 0.12);
 }
 
-.website-theme .font-serif,
+.website-theme .font-serif {
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif !important;
+  letter-spacing: -0.02em;
+}
+
 .website-theme .font-script {
-  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+  font-family: var(--font-script), Georgia, serif;
 }
 
 /* Hero mockup — muted gold accent */

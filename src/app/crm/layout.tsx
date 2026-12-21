@@ -26,7 +26,7 @@ export default function CrmLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-violet-50/30 to-slate-100">
+    <div className="min-h-screen bg-[#f3f1ff] font-sans text-[#151236] antialiased">
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-h-screen flex-col lg:ml-64">
         <Header onMenuClick={() => setSidebarOpen(true)} />

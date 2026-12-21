@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils";
 export type LeadStatFilter = "all" | "booked" | "hot" | "follow_up_due" | "today" | "booked_month";
 
 function formatRevenue(n: number) {
-  if (n >= 10000000) return `₹${(n / 10000000).toFixed(2)}Cr`;
-  if (n >= 100000) return `₹${(n / 100000).toFixed(1)}L`;
-  if (n >= 1000) return `₹${(n / 1000).toFixed(0)}K`;
+  if (n >= 10000000) return `₹${(n / 10000000).toFixed(2)} Cr`;
+  if (n >= 100000) return `₹${(n / 100000).toFixed(1)} L`;
+  if (n >= 1000) return `₹${(n / 1000).toFixed(0)} K`;
   return `₹${n}`;
 }
 
@@ -18,9 +18,8 @@ type CardDef = {
   label: string;
   value: string | number;
   icon: typeof Users;
+  topBar: string;
   iconTint: string;
-  bg: string;
-  border: string;
   activeBorder: string;
   valueClass: string;
   note?: string;
@@ -45,63 +44,58 @@ export function LeadDashboardStats({
       label: "Revenue Generated",
       value: formatRevenue(stats.revenueGenerated),
       icon: TrendingUp,
-      iconTint: "from-indigo-500 to-violet-600",
-      bg: "bg-violet-50/70",
-      border: "border-violet-100",
-      activeBorder: "ring-2 ring-violet-400 border-violet-300",
-      valueClass: "text-violet-700",
+      topBar: "from-[#5b45ff] to-[#4338ca]",
+      iconTint: "from-[#5b45ff] to-[#4338ca] shadow-[#5b45ff]/25",
+      activeBorder: "border-[#5b45ff] ring-2 ring-[#5b45ff]/25",
+      valueClass: "text-[#5b45ff]",
     },
     {
       filter: "all",
       label: "Total Leads",
       value: stats.totalLeads,
       icon: Users,
-      iconTint: "from-blue-500 to-indigo-500",
-      bg: "bg-blue-50/70",
-      border: "border-blue-100",
-      activeBorder: "ring-2 ring-blue-400 border-blue-300",
-      valueClass: "text-slate-900",
+      topBar: "from-sky-500 to-indigo-600",
+      iconTint: "from-sky-500 to-indigo-600 shadow-sky-500/25",
+      activeBorder: "border-sky-500 ring-2 ring-sky-400/30",
+      valueClass: "text-[#151236]",
       note: stats.todaysLeads > 0 ? `+${stats.todaysLeads} today` : undefined,
       noteFilter: "today",
-      noteClass: "bg-blue-100 text-blue-600",
+      noteClass: "bg-[#f3f1ff] text-[#4338ca] border border-[#d9d2ff]",
     },
     {
       filter: "hot",
-      label: "Hot Leads",
+      label: "Hot Intent",
       value: stats.hotLeads,
       icon: Flame,
-      iconTint: "from-orange-500 to-rose-500",
-      bg: "bg-orange-50/70",
-      border: "border-orange-100",
-      activeBorder: "ring-2 ring-orange-400 border-orange-300",
-      valueClass: "text-slate-900",
+      topBar: "from-orange-500 to-rose-500",
+      iconTint: "from-orange-500 to-rose-500 shadow-rose-500/25",
+      activeBorder: "border-rose-500 ring-2 ring-rose-400/30",
+      valueClass: "text-[#151236]",
     },
     {
       filter: "follow_up_due",
       label: "Follow-ups Due",
       value: followUpsDue,
       icon: Phone,
-      iconTint: "from-sky-500 to-cyan-500",
-      bg: "bg-sky-50/70",
-      border: "border-sky-100",
-      activeBorder: "ring-2 ring-sky-400 border-sky-300",
-      valueClass: "text-slate-900",
+      topBar: "from-amber-500 to-orange-500",
+      iconTint: "from-amber-500 to-orange-500 shadow-amber-500/25",
+      activeBorder: "border-amber-500 ring-2 ring-amber-400/30",
+      valueClass: "text-[#151236]",
       note: stats.overdueFollowUps > 0 ? `${stats.overdueFollowUps} overdue` : undefined,
-      noteClass: "bg-rose-100 text-rose-600",
+      noteClass: "bg-rose-100 text-rose-700 border border-rose-200",
     },
     {
       filter: "booked",
-      label: "Booked",
+      label: "Booked Units",
       value: stats.bookedTotal,
       icon: CheckCircle2,
-      iconTint: "from-emerald-500 to-teal-500",
-      bg: "bg-emerald-50/70",
-      border: "border-emerald-100",
-      activeBorder: "ring-2 ring-emerald-400 border-emerald-300",
-      valueClass: "text-slate-900",
-      note: stats.bookingsThisMonth > 0 ? `${stats.bookingsThisMonth} this month` : undefined,
+      topBar: "from-emerald-500 to-teal-600",
+      iconTint: "from-emerald-500 to-teal-600 shadow-emerald-500/25",
+      activeBorder: "border-emerald-500 ring-2 ring-emerald-400/30",
+      valueClass: "text-[#151236]",
+      note: stats.bookingsThisMonth > 0 ? `${stats.bookingsThisMonth} this mo` : undefined,
       noteFilter: "booked_month",
-      noteClass: "bg-emerald-100 text-emerald-600",
+      noteClass: "bg-emerald-100 text-emerald-700 border border-emerald-200",
     },
   ];
 
@@ -114,40 +108,44 @@ export function LeadDashboardStats({
   };
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-      {cards.map(({ filter, label, value, icon: Icon, iconTint, bg, border, activeBorder, valueClass, note, noteFilter, noteClass }, i) => {
+    <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
+      {cards.map(({ filter, label, value, icon: Icon, topBar, iconTint, activeBorder, valueClass, note, noteFilter, noteClass }) => {
         const isActive =
           activeFilter !== null &&
           (activeFilter === filter || (noteFilter != null && activeFilter === noteFilter));
+
         return (
           <button
             key={label}
             type="button"
             onClick={() => handleClick(filter)}
             className={cn(
-              "crm-rise flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-all hover:scale-[1.02] hover:shadow-md",
-              bg,
-              border,
-              isActive && activeBorder,
-              "cursor-pointer"
+              "group relative flex w-full items-center gap-3.5 overflow-hidden rounded-2xl border border-[#e3deff] bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#5b45ff]/60 hover:shadow-md",
+              isActive && activeBorder
             )}
-            style={{ animationDelay: `${i * 50}ms` }}
           >
-            <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-sm", iconTint)}>
+            <div className={cn("absolute inset-x-0 top-0 h-1 bg-gradient-to-r", topBar)} />
+            <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md", iconTint)}>
               <Icon className="h-4 w-4" />
             </span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <p className={cn("text-lg font-extrabold leading-none tracking-tight tabular-nums", valueClass)}>{value}</p>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <p className={cn("text-xl font-extrabold leading-none tracking-tight tabular-nums", valueClass)}>
+                  {value}
+                </p>
                 {note && (
                   <span
                     role={noteFilter ? "button" : undefined}
-                    onClick={noteFilter ? (e) => {
-                      e.stopPropagation();
-                      onFilterChange(activeFilter === noteFilter ? null : noteFilter!);
-                    } : undefined}
+                    onClick={
+                      noteFilter
+                        ? (e) => {
+                            e.stopPropagation();
+                            onFilterChange(activeFilter === noteFilter ? null : noteFilter);
+                          }
+                        : undefined
+                    }
                     className={cn(
-                      "rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-none",
+                      "rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-none",
                       noteClass ?? "bg-slate-100 text-slate-600",
                       noteFilter && "cursor-pointer hover:opacity-80"
                     )}
@@ -156,7 +154,9 @@ export function LeadDashboardStats({
                   </span>
                 )}
               </div>
-              <p className="mt-1 truncate text-[11px] font-medium text-slate-500">{label}</p>
+              <p className="mt-1.5 truncate text-[11px] font-bold uppercase tracking-wide text-[#5f5d7a]">
+                {label}
+              </p>
             </div>
           </button>
         );

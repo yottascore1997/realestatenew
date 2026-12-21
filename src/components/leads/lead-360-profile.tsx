@@ -1,11 +1,12 @@
 "use client";
 
-import type { ElementType } from "react";
+import { useState, type ElementType } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import {
   ArrowLeft, Phone, Mail, MapPin, Calendar, Clock, Building2,
   FileText, Handshake, Star, CheckCircle2, AlertCircle, User,
+  Bot, MessageCircle, Loader2, Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -68,10 +69,12 @@ function SectionCard({
   className?: string;
 }) {
   return (
-    <Card className={cn("p-4", className)}>
-      <div className="mb-3 flex items-center gap-2 border-b border-slate-100 pb-2">
-        <Icon className="h-4 w-4 text-[#4F6BF5]" />
-        <h3 className="text-sm font-bold text-slate-900">{title}</h3>
+    <Card className={cn("crm-card border-[#e3deff] bg-white p-4", className)}>
+      <div className="mb-3 flex items-center gap-2 border-b border-[#ece9fc] pb-2.5">
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f3f1ff] text-[#5b45ff]">
+          <Icon className="h-4 w-4" />
+        </span>
+        <h3 className="text-sm font-extrabold text-[#151236]">{title}</h3>
       </div>
       {children}
     </Card>
@@ -135,53 +138,154 @@ export function Lead360Profile({
     ? `${bookingMeta.tower ? `${bookingMeta.tower}-` : ""}${bookingMeta.flat}`
     : (lastVisit?.flatNumber as string) ?? "—";
 
+  const [aiCalling, setAiCalling] = useState(false);
+  const [aiCallNote, setAiCallNote] = useState<string | null>(null);
+
+  const handleAiCall = async () => {
+    setAiCalling(true);
+    setAiCallNote(null);
+    try {
+      const res = await fetch("/api/ai/calling", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          leadId: lead.id,
+          leadName: lead.fullName,
+          phone: lead.mobile,
+          triggerType: "MANUAL",
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setAiCallNote(`30s AI Call dispatched to ${lead.mobile} — logged to activity timeline!`);
+      }
+    } finally {
+      setAiCalling(false);
+    }
+  };
+
+  const waClean = lead.mobile.replace(/\D/g, "").slice(-10);
+  const waUrl = `https://wa.me/91${waClean}?text=${encodeURIComponent(`Hi ${lead.fullName}, sharing curated property details and floor plans for your inquiry.`)}`;
+
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <Link href="/crm/leads" className="mt-1 rounded-xl border border-slate-200 p-2.5 shadow-sm hover:bg-slate-50">
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#4F6BF5]">
-              {formatLeadCode(lead.leadCode, lead.id)}
-            </p>
-            <h1 className="text-2xl font-bold text-slate-900">{lead.fullName}</h1>
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
-              <span className="flex items-center gap-1.5"><Phone className="h-3.5 w-3.5" />{lead.mobile}</span>
-              {lead.email && <span className="flex items-center gap-1.5"><Mail className="h-3.5 w-3.5" />{lead.email}</span>}
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", statusCfg.bgLight, statusCfg.textColor)}>
-                {statusCfg.label}
-              </span>
-              {lead.budget && <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">Budget: {lead.budget}</span>}
-              {(bookingMeta?.project || lead.projectName) && (
-                <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-700">
-                  {bookingMeta?.project ?? lead.projectName}
+      {/* Futuristic Header Card */}
+      <div className="rounded-2xl border border-[#e3deff] bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <Link
+              href="/crm/leads"
+              className="mt-1 rounded-xl border border-[#e3deff] bg-[#f8f7ff] p-2.5 text-[#151236] transition hover:border-[#5b45ff] hover:text-[#5b45ff]"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-[#d9d2ff] bg-[#f3f1ff] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#5b45ff]">
+                  {formatLeadCode(lead.leadCode, lead.id)}
                 </span>
-              )}
-              {flatLabel !== "—" && (
-                <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">Flat: {flatLabel}</span>
-              )}
+                {lead.aiScore != null && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700">
+                    <Sparkles className="h-3 w-3" /> AI Score {Math.round(Number(lead.aiScore))}
+                  </span>
+                )}
+              </div>
+              <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#151236]">
+                {lead.fullName}
+              </h1>
+              <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-[#5f5d7a]">
+                <span className="flex items-center gap-1.5 tabular-nums text-[#151236]">
+                  <Phone className="h-3.5 w-3.5 text-[#5b45ff]" />
+                  {lead.mobile}
+                </span>
+                {lead.email && (
+                  <span className="flex items-center gap-1.5">
+                    <Mail className="h-3.5 w-3.5 text-[#5b45ff]" />
+                    {lead.email}
+                  </span>
+                )}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <span
+                  className={cn(
+                    "rounded-full border px-2.5 py-0.5 text-xs font-bold",
+                    statusCfg.bgLight,
+                    statusCfg.border,
+                    statusCfg.textColor
+                  )}
+                >
+                  {statusCfg.label}
+                </span>
+                {lead.budget && (
+                  <span className="rounded-full border border-[#d9d2ff] bg-[#f8f7ff] px-2.5 py-0.5 text-xs font-bold text-[#151236]">
+                    Budget: {lead.budget}
+                  </span>
+                )}
+                {(bookingMeta?.project || lead.projectName) && (
+                  <span className="rounded-full border border-[#d9d2ff] bg-[#f3f1ff] px-2.5 py-0.5 text-xs font-bold text-[#4338ca]">
+                    {bookingMeta?.project ?? lead.projectName}
+                  </span>
+                )}
+                {flatLabel !== "—" && (
+                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+                    Flat: {flatLabel}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={aiCalling}
+              onClick={handleAiCall}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5b45ff] to-[#4338ca] px-3.5 text-xs font-extrabold text-white shadow-md shadow-[#5b45ff]/25 transition hover:brightness-110 disabled:opacity-60"
+            >
+              {aiCalling ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Bot className="h-3.5 w-3.5" />
+              )}
+              AI 30s Call
+            </button>
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-700 hover:bg-emerald-100"
+            >
+              <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+            </a>
+            <a href={`tel:${lead.mobile}`}>
+              <Button variant="outline" size="sm" className="border-[#e3deff] text-[#151236]">
+                <Phone className="h-3.5 w-3.5" /> Call
+              </Button>
+            </a>
+            <select
+              value={lead.status}
+              onChange={(e) => onStatusChange(e.target.value)}
+              className="h-9 rounded-xl border border-[#e3deff] bg-[#f8f7ff] px-3 text-xs font-bold text-[#151236] outline-none focus:border-[#5b45ff]"
+            >
+              {LEAD_PIPELINE.map((s) => (
+                <option key={s.key} value={s.key}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <a href={`tel:${lead.mobile}`}><Button variant="outline" size="sm"><Phone className="h-4 w-4" /> Call</Button></a>
-          <select
-            value={lead.status}
-            onChange={(e) => onStatusChange(e.target.value)}
-            className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-sm shadow-sm"
-          >
-            {LEAD_PIPELINE.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-          </select>
-        </div>
+
+        {aiCallNote && (
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800">
+            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            {aiCallNote}
+          </div>
+        )}
       </div>
 
       {/* Summary strip */}
-      <Card className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4 lg:grid-cols-7">
+      <Card className="crm-card grid grid-cols-2 gap-3 border-[#e3deff] bg-white p-4 sm:grid-cols-4 lg:grid-cols-7">
         <SummaryCell label="Lead ID" value={formatLeadCode(lead.leadCode, lead.id)} />
         <SummaryCell label="Looking For" value={lead.bhk ?? "—"} />
         <SummaryCell label="Location" value={[lead.preferredLocation, lead.city].filter(Boolean).join(", ") || "—"} />

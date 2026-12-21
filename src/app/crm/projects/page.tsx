@@ -150,30 +150,36 @@ export default function ProjectsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Banner */}
-      <div className="gradient-violet relative overflow-hidden rounded-3xl px-6 py-5 text-white sm:px-8">
-        <div className="bg-grid-faint absolute inset-0 opacity-30" />
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
+      {/* Sleek Editorial Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e3deff] bg-white px-5 py-4 shadow-sm sm:px-6">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5b45ff] to-[#4338ca] text-white shadow-md shadow-[#5b45ff]/25">
+            <FolderKanban className="h-5 w-5" />
+          </span>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-white/70">CRM · Developments</p>
-            <h2 className="text-2xl font-extrabold tracking-tight">Projects</h2>
-            <p className="mt-1 text-sm text-white/75">
-              <span className="font-bold text-white">{projects.length}</span> active projects
+            <span className="inline-flex rounded-full border border-[#d9d2ff] bg-[#f3f1ff] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#5b45ff]">
+              CRM · Developments
+            </span>
+            <h1 className="mt-1 text-xl font-extrabold tracking-tight text-[#151236] sm:text-2xl">
+              Real Estate <span className="text-[#5b45ff]">Projects</span>
+            </h1>
+            <p className="text-xs font-medium text-[#5f5d7a]">
+              <span className="font-bold text-[#151236] tabular-nums">{projects.length}</span> active developer projects
             </p>
           </div>
-          <button
-            onClick={openAdd}
-            className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-violet-700 shadow-lg transition-transform hover:scale-[1.02]"
-          >
-            <Plus className="h-4 w-4" /> Add Project
-          </button>
         </div>
+        <button
+          onClick={openAdd}
+          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5b45ff] to-[#4338ca] px-4 py-2 text-xs font-extrabold text-white shadow-md shadow-[#5b45ff]/25 transition hover:brightness-110"
+        >
+          <Plus className="h-4 w-4" /> Add Project
+        </button>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3 crm-card">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#e3deff] bg-white p-3.5 shadow-sm">
         <div className="relative min-w-[200px] flex-1">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5b45ff]" />
           <input
             placeholder="Search name, city, builder..."
             value={search}

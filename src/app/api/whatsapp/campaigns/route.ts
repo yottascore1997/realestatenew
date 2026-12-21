@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
       recipientSource: "file_import",
       fileName: recipientFilter?.fileName,
       contacts: fileContacts,
-    } as Prisma.InputJsonValue;
+    } as unknown as Prisma.InputJsonValue;
     messageCreates = fileContacts.map((c) => ({
       phone: formatPhone(c.mobile),
       recipientName: c.fullName,
@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "No recipients match your filters" }, { status: 400 });
     }
     totalRecipients = leads.length;
-    filterPayload = { recipientSource: "crm", ...(recipientFilter ?? {}) } as Prisma.InputJsonValue;
+    filterPayload = { recipientSource: "crm", ...(recipientFilter ?? {}) } as unknown as Prisma.InputJsonValue;
     messageCreates = leads.map((lead) => ({
       leadId: lead.id,
       phone: leadPhone(lead),
