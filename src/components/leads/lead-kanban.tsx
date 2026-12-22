@@ -17,6 +17,7 @@ interface LeadKanbanProps {
   onStatusChangeRequest?: (leadId: string, status: string, lead: Lead) => void;
   onAiCall?: (lead: Lead) => Promise<void>;
   callingLeadId?: string | null;
+  onOpenLead?: (lead: Lead) => void;
 }
 
 export function LeadKanban({
@@ -24,6 +25,7 @@ export function LeadKanban({
   onStatusChangeRequest,
   onAiCall,
   callingLeadId,
+  onOpenLead,
 }: LeadKanbanProps) {
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
@@ -111,19 +113,39 @@ export function LeadKanban({
                     <span className={cn("absolute left-0 top-0 h-full w-1", cfg.color)} />
 
                     <div className="flex items-start justify-between gap-2">
-                      <Link href={`/crm/leads/${lead.id}`} className="flex min-w-0 flex-1 items-center gap-2.5">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#5b45ff] to-[#4338ca] text-[11px] font-extrabold text-white">
-                          {initials || "LD"}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-[#151236] transition-colors group-hover:text-[#5b45ff]">
-                            {lead.fullName}
-                          </p>
-                          <p className="text-[11px] font-semibold text-[#5f5d7a] tabular-nums">
-                            {lead.mobile}
-                          </p>
-                        </div>
-                      </Link>
+                      {onOpenLead ? (
+                        <button
+                          type="button"
+                          onClick={() => onOpenLead(lead)}
+                          className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                        >
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#5b45ff] to-[#4338ca] text-[11px] font-extrabold text-white">
+                            {initials || "LD"}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-bold text-[#151236] transition-colors group-hover:text-[#5b45ff]">
+                              {lead.fullName}
+                            </p>
+                            <p className="text-[11px] font-semibold text-[#5f5d7a] tabular-nums">
+                              {lead.mobile}
+                            </p>
+                          </div>
+                        </button>
+                      ) : (
+                        <Link href={`/crm/leads/${lead.id}`} className="flex min-w-0 flex-1 items-center gap-2.5">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#5b45ff] to-[#4338ca] text-[11px] font-extrabold text-white">
+                            {initials || "LD"}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-bold text-[#151236] transition-colors group-hover:text-[#5b45ff]">
+                              {lead.fullName}
+                            </p>
+                            <p className="text-[11px] font-semibold text-[#5f5d7a] tabular-nums">
+                              {lead.mobile}
+                            </p>
+                          </div>
+                        </Link>
+                      )}
                       <div className="flex shrink-0 items-center gap-1 text-xs">
                         <span title="Priority">{priority.icon}</span>
                         <span title="Temperature">{temp.icon}</span>

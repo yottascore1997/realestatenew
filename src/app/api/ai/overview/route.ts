@@ -30,7 +30,6 @@ export async function GET() {
       callDurationAgg,
       recentCalls,
       campaigns,
-      socialPosts,
       recentLeads7d,
       recentCalls7d,
       recentVisits7d,
@@ -63,7 +62,6 @@ export async function GET() {
         take: 5,
       }),
       prisma.metaAdCampaign.findMany({ orderBy: { createdAt: "desc" } }),
-      prisma.socialMediaPost.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
       prisma.lead.findMany({
         where: { createdAt: { gte: sevenDaysAgo } },
         select: { source: true, createdAt: true },
@@ -110,9 +108,6 @@ export async function GET() {
       serializedCampaigns
         .filter((c) => c.leadsCount > 0)
         .sort((a, b) => a.cpl - b.cpl)[0] ?? serializedCampaigns[0] ?? null;
-
-    const publishedPosts = socialPosts.filter((p) => p.status === "PUBLISHED").length;
-    const scheduledPosts = socialPosts.filter((p) => p.status === "SCHEDULED").length;
 
     const funnelBase = Math.max(totalLeads, 1);
     const funnel = [
@@ -162,15 +157,6 @@ export async function GET() {
         time: m.updatedAt.toISOString(),
         tone: "amber" as const,
       })),
-      ...socialPosts.slice(0, 3).map((s) => ({
-        id: `soc-${s.id}`,
-        agent: "Social Reel",
-        title: s.title,
-        detail: s.hook || `${s.platform.replace(/_/g, " ")} reel ready`,
-        badge: s.status,
-        time: s.createdAt.toISOString(),
-        tone: "rose" as const,
-      })),
     ]
       .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
       .slice(0, 7);
@@ -185,7 +171,7 @@ export async function GET() {
         autoCallNewLead: cfg.autoCallNewLead,
       },
       kpis: {
-        totalAutomations: totalAiCalls + websiteLeads + metaLeadsCount + socialPosts.length,
+        totalAutomations: totalAiCalls + websiteLeads + metaLeadsCount,
         websiteLeads,
         totalAiCalls,
         bookedFromCalls,
@@ -196,9 +182,6 @@ export async function GET() {
         metaLeads: Math.max(metaLeadsCount, totalMetaFormLeads),
         avgCpl,
         totalMetaSpend,
-        totalSocialPosts: socialPosts.length,
-        publishedPosts,
-        scheduledPosts,
         todaysLeads,
         visitsBookedToday,
         missedVisitsCount,

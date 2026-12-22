@@ -15,7 +15,6 @@ import {
   MessageSquareText,
   PhoneCall,
   Megaphone,
-  Video,
   Activity,
   Sparkles,
   CalendarCheck,
@@ -29,7 +28,7 @@ import {
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatINR } from "@/lib/utils";
 
-type TabTarget = "overview" | "calling" | "meta" | "social" | "settings";
+type TabTarget = "overview" | "calling" | "meta" | "settings";
 
 interface OverviewResponse {
   configStatus: {
@@ -189,8 +188,8 @@ export function OverviewDashboardTab({
         </div>
       )}
 
-      {/* 4 Premium Live Agent Telemetry Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {/* 3 Live Agent Telemetry Cards */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* Agent 1: Website Chatbot */}
         <div className="group relative overflow-hidden rounded-2xl border border-[#e3deff] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#5b45ff] hover:shadow-lg hover:shadow-[#5b45ff]/10">
           <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#5b45ff] to-[#4338ca]" />
@@ -302,44 +301,6 @@ export function OverviewDashboardTab({
               className="inline-flex items-center gap-1 rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-700 transition hover:bg-amber-600 hover:text-white"
             >
               Ad Studio <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Agent 4: Social Media Reel Agent */}
-        <div className="group relative overflow-hidden rounded-2xl border border-[#e3deff] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-500 hover:shadow-lg hover:shadow-rose-500/10">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-500 to-pink-600" />
-          <div className="flex items-center justify-between">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/25">
-              <Video className="h-5 w-5" />
-            </div>
-            <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[10px] font-extrabold text-rose-700">
-              {kpis.publishedPosts} Published
-            </span>
-          </div>
-
-          <div className="mt-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#5f5d7a]">
-              Agent 04 · Content Engine
-            </p>
-            <h3 className="mt-0.5 text-base font-extrabold text-[#151236]">Social Reel Agent</h3>
-          </div>
-
-          <div className="mt-4 flex items-end justify-between border-t border-[#f0edff] pt-3">
-            <div>
-              <p className="text-2xl font-extrabold text-[#151236] tabular-nums">
-                {kpis.totalSocialPosts}
-              </p>
-              <p className="text-[11px] font-semibold text-[#5f5d7a]">
-                {kpis.scheduledPosts} scheduled in queue
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onSwitchTab("social")}
-              className="inline-flex items-center gap-1 rounded-xl bg-rose-50 px-3 py-1.5 text-xs font-extrabold text-rose-700 transition hover:bg-rose-600 hover:text-white"
-            >
-              Reel Studio <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
@@ -490,7 +451,7 @@ export function OverviewDashboardTab({
                 Live AI Execution Stream
               </CardTitle>
               <p className="mt-0.5 text-xs font-medium text-[#5f5d7a]">
-                Real-time actions executed across Calls, Meta Ads &amp; Social Studio
+                Real-time actions executed across Calls &amp; Meta Ads
               </p>
             </div>
             <span className="rounded-full border border-[#d9d2ff] bg-[#f3f1ff] px-2.5 py-1 text-[10px] font-extrabold text-[#4338ca]">

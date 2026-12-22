@@ -7,7 +7,6 @@ import {
   LayoutGrid,
   PhoneCall,
   Megaphone,
-  Video,
   Settings,
   MessageSquareText,
   ExternalLink,
@@ -15,17 +14,15 @@ import {
 import { OverviewDashboardTab } from "@/components/crm/ai/overview-dashboard-tab";
 import { CallingAgentTab } from "@/components/crm/ai/calling-agent-tab";
 import { MetaAdsTab } from "@/components/crm/ai/meta-ads-tab";
-import { SocialAgentTab } from "@/components/crm/ai/social-agent-tab";
 import { AiSettingsTab } from "@/components/crm/ai/settings-tab";
 import { AiPropertyChatbot } from "@/components/website/ai-property-chatbot";
 
-type TabKey = "overview" | "calling" | "meta" | "social" | "settings";
+type TabKey = "overview" | "calling" | "meta" | "settings";
 
 const TABS: { key: TabKey; label: string; badge: string; icon: typeof Bot }[] = [
   { key: "overview", label: "Suite Dashboard", badge: "Live Pulse", icon: LayoutGrid },
   { key: "calling", label: "AI Calling Agent", badge: "30s Trigger", icon: PhoneCall },
   { key: "meta", label: "Meta Ads Agent", badge: "CPL & Leads", icon: Megaphone },
-  { key: "social", label: "Social Reel Agent", badge: "9:16 Studio", icon: Video },
   { key: "settings", label: "API Keys & Rules", badge: "Config", icon: Settings },
 ];
 
@@ -42,7 +39,7 @@ export default function AiAgentsSuitePage() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d9d2ff] bg-[#f3f1ff] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#5b45ff]">
-              <Bot className="h-3 w-3" /> 4-Agent Brokerage Suite
+              <Bot className="h-3 w-3" /> AI Brokerage Suite
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
@@ -53,7 +50,7 @@ export default function AiAgentsSuitePage() {
             AI Agents <span className="text-[#5b45ff]">Control Center</span>
           </h1>
           <p className="mt-0.5 text-xs font-medium text-[#5f5d7a]">
-            24/7 Website Chatbot · 30s AI Calling &amp; Missed Visit Recall · Meta Housing Ads · Social Reel Studio
+            24/7 Website Chatbot · 30s AI Calling &amp; Missed Visit Recall · Meta Housing Ads
           </p>
         </div>
 
@@ -121,7 +118,6 @@ export default function AiAgentsSuitePage() {
       )}
       {tab === "calling" && <CallingAgentTab />}
       {tab === "meta" && <MetaAdsTab />}
-      {tab === "social" && <SocialAgentTab />}
       {tab === "settings" && <AiSettingsTab />}
     </div>
   );

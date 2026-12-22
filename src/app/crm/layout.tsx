@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Sidebar } from "@/components/crm/sidebar";
 import { Header } from "@/components/crm/header";
+import { HeyCrmAssistant } from "@/components/crm/hey-crm-assistant";
 
 export default function CrmLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -32,6 +33,7 @@ export default function CrmLayout({ children }: { children: React.ReactNode }) {
         <Header onMenuClick={() => setSidebarOpen(true)} />
         <main className="flex-1 p-4 sm:p-6">{children}</main>
       </div>
+      <HeyCrmAssistant />
     </div>
   );
 }

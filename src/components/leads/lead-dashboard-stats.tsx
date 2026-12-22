@@ -13,15 +13,13 @@ function formatRevenue(n: number) {
   return `₹${n}`;
 }
 
-type CardDef = {
+type StatPillDef = {
   filter: LeadStatFilter;
   label: string;
   value: string | number;
   icon: typeof Users;
-  topBar: string;
-  iconTint: string;
+  iconBg: string;
   activeBorder: string;
-  valueClass: string;
   note?: string;
   noteFilter?: LeadStatFilter;
   noteClass?: string;
@@ -38,64 +36,54 @@ export function LeadDashboardStats({
 }) {
   const followUpsDue = stats.todaysFollowUps + stats.overdueFollowUps;
 
-  const cards: CardDef[] = [
-    {
-      filter: "booked",
-      label: "Revenue Generated",
-      value: formatRevenue(stats.revenueGenerated),
-      icon: TrendingUp,
-      topBar: "from-[#5b45ff] to-[#4338ca]",
-      iconTint: "from-[#5b45ff] to-[#4338ca] shadow-[#5b45ff]/25",
-      activeBorder: "border-[#5b45ff] ring-2 ring-[#5b45ff]/25",
-      valueClass: "text-[#5b45ff]",
-    },
+  const cards: StatPillDef[] = [
     {
       filter: "all",
-      label: "Total Leads",
+      label: "All Leads",
       value: stats.totalLeads,
       icon: Users,
-      topBar: "from-sky-500 to-indigo-600",
-      iconTint: "from-sky-500 to-indigo-600 shadow-sky-500/25",
-      activeBorder: "border-sky-500 ring-2 ring-sky-400/30",
-      valueClass: "text-[#151236]",
+      iconBg: "bg-[#f3f1ff] text-[#5b45ff]",
+      activeBorder: "border-[#5b45ff] bg-[#f8f7ff] ring-2 ring-[#5b45ff]/20",
       note: stats.todaysLeads > 0 ? `+${stats.todaysLeads} today` : undefined,
       noteFilter: "today",
-      noteClass: "bg-[#f3f1ff] text-[#4338ca] border border-[#d9d2ff]",
+      noteClass: "bg-[#ede9fe] text-[#4338ca]",
     },
     {
       filter: "hot",
       label: "Hot Intent",
       value: stats.hotLeads,
       icon: Flame,
-      topBar: "from-orange-500 to-rose-500",
-      iconTint: "from-orange-500 to-rose-500 shadow-rose-500/25",
-      activeBorder: "border-rose-500 ring-2 ring-rose-400/30",
-      valueClass: "text-[#151236]",
+      iconBg: "bg-rose-50 text-rose-600",
+      activeBorder: "border-rose-500 bg-rose-50/40 ring-2 ring-rose-400/20",
     },
     {
       filter: "follow_up_due",
-      label: "Follow-ups Due",
+      label: "Follow-ups",
       value: followUpsDue,
       icon: Phone,
-      topBar: "from-amber-500 to-orange-500",
-      iconTint: "from-amber-500 to-orange-500 shadow-amber-500/25",
-      activeBorder: "border-amber-500 ring-2 ring-amber-400/30",
-      valueClass: "text-[#151236]",
+      iconBg: "bg-amber-50 text-amber-600",
+      activeBorder: "border-amber-500 bg-amber-50/40 ring-2 ring-amber-400/20",
       note: stats.overdueFollowUps > 0 ? `${stats.overdueFollowUps} overdue` : undefined,
-      noteClass: "bg-rose-100 text-rose-700 border border-rose-200",
+      noteClass: "bg-rose-100 text-rose-700",
     },
     {
       filter: "booked",
-      label: "Booked Units",
+      label: "Booked",
       value: stats.bookedTotal,
       icon: CheckCircle2,
-      topBar: "from-emerald-500 to-teal-600",
-      iconTint: "from-emerald-500 to-teal-600 shadow-emerald-500/25",
-      activeBorder: "border-emerald-500 ring-2 ring-emerald-400/30",
-      valueClass: "text-[#151236]",
+      iconBg: "bg-emerald-50 text-emerald-600",
+      activeBorder: "border-emerald-500 bg-emerald-50/40 ring-2 ring-emerald-400/20",
       note: stats.bookingsThisMonth > 0 ? `${stats.bookingsThisMonth} this mo` : undefined,
       noteFilter: "booked_month",
-      noteClass: "bg-emerald-100 text-emerald-700 border border-emerald-200",
+      noteClass: "bg-emerald-100 text-emerald-700",
+    },
+    {
+      filter: "booked",
+      label: "Pipeline Rev.",
+      value: formatRevenue(stats.revenueGenerated),
+      icon: TrendingUp,
+      iconBg: "bg-indigo-50 text-[#4338ca]",
+      activeBorder: "border-[#5b45ff] bg-[#f8f7ff] ring-2 ring-[#5b45ff]/20",
     },
   ];
 
@@ -108,11 +96,9 @@ export function LeadDashboardStats({
   };
 
   return (
-    <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
-      {cards.map(({ filter, label, value, icon: Icon, topBar, iconTint, activeBorder, valueClass, note, noteFilter, noteClass }) => {
-        const isActive =
-          activeFilter !== null &&
-          (activeFilter === filter || (noteFilter != null && activeFilter === noteFilter));
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+      {cards.map(({ filter, label, value, icon: Icon, iconBg, activeBorder, note, noteFilter, noteClass }) => {
+        const isActive = filter === "all" ? activeFilter === null : activeFilter === filter;
 
         return (
           <button
@@ -120,22 +106,22 @@ export function LeadDashboardStats({
             type="button"
             onClick={() => handleClick(filter)}
             className={cn(
-              "group relative flex w-full items-center gap-3.5 overflow-hidden rounded-2xl border border-[#e3deff] bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#5b45ff]/60 hover:shadow-md",
-              isActive && activeBorder
+              "group flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all",
+              isActive
+                ? activeBorder
+                : "border-[#e3deff] bg-white hover:border-[#5b45ff]/50 hover:bg-[#fcfbff]"
             )}
           >
-            <div className={cn("absolute inset-x-0 top-0 h-1 bg-gradient-to-r", topBar)} />
-            <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md", iconTint)}>
+            <div className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-lg", iconBg)}>
               <Icon className="h-4 w-4" />
-            </span>
+            </div>
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <p className={cn("text-xl font-extrabold leading-none tracking-tight tabular-nums", valueClass)}>
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="truncate text-lg font-extrabold leading-tight text-[#151236] tabular-nums">
                   {value}
-                </p>
+                </span>
                 {note && (
                   <span
-                    role={noteFilter ? "button" : undefined}
                     onClick={
                       noteFilter
                         ? (e) => {
@@ -145,7 +131,7 @@ export function LeadDashboardStats({
                         : undefined
                     }
                     className={cn(
-                      "rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-none",
+                      "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none",
                       noteClass ?? "bg-slate-100 text-slate-600",
                       noteFilter && "cursor-pointer hover:opacity-80"
                     )}
@@ -154,9 +140,7 @@ export function LeadDashboardStats({
                   </span>
                 )}
               </div>
-              <p className="mt-1.5 truncate text-[11px] font-bold uppercase tracking-wide text-[#5f5d7a]">
-                {label}
-              </p>
+              <p className="truncate text-[11px] font-bold text-[#5f5d7a]">{label}</p>
             </div>
           </button>
         );

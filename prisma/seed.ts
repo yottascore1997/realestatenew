@@ -21,6 +21,27 @@ async function main() {
     },
   });
 
+  const triyardsAdminPassword = await bcrypt.hash("Triyards123@!", 10);
+
+  await prisma.user.upsert({
+    where: { email: "mayur@triyards.in" },
+    update: {
+      name: "Mayur Khotele",
+      password: triyardsAdminPassword,
+      role: "ADMIN",
+      isActive: true,
+    },
+    create: {
+      name: "Mayur Khotele",
+      email: "mayur@triyards.in",
+      password: triyardsAdminPassword,
+      role: "ADMIN",
+      department: "Executive",
+      designation: "Director",
+      isActive: true,
+    },
+  });
+
   const agent = await prisma.user.upsert({
     where: { email: "mayur@estatepro.com" },
     update: { name: "Mayur Patil" },
