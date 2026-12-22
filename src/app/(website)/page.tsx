@@ -7,32 +7,22 @@ const launchInclude = { project: { include: { builder: true } } } as const;
 type LaunchRow = Prisma.LaunchGetPayload<{ include: typeof launchInclude }>;
 
 export default async function HomePage() {
-  let projects: Awaited<ReturnType<typeof prisma.project.findMany>> = [];
-  let properties: Awaited<ReturnType<typeof prisma.property.findMany>> = [];
-  let launches: LaunchRow[] = [];
-  let featuredLaunches: LaunchRow[] = [];
-  let testimonials: Awaited<ReturnType<typeof prisma.testimonial.findMany>> = [];
-  const heroData = await getHeroSearchData();
-
-  try {
-    [projects, properties, launches, featuredLaunches, testimonials] = await Promise.all([
-      prisma.project.findMany({ take: 8, orderBy: [{ featured: "desc" }, { createdAt: "desc" }], include: { builder: true } }),
-      prisma.property.findMany({ take: 8, orderBy: [{ featured: "desc" }, { createdAt: "desc" }], include: { project: true } }),
-      prisma.launch.findMany({ take: 4, orderBy: [{ launchDate: "desc" }], include: launchInclude }),
-      prisma.launch.findMany({
-        where: { featured: true },
-        take: 4,
-        orderBy: [{ launchDate: "asc" }],
-        include: launchInclude,
-      }),
-      prisma.testimonial.findMany({
-        where: { published: true },
-        orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
-      }),
-    ]);
-  } catch {
-    // DB not connected — page still renders with empty lists
-  }
+  const [heroData, projects, properties, launches, featuredLaunches, testimonials] = await Promise.all([
+    getHeroSearchData(),
+    prisma.project.findMany({ take: 8, orderBy: [{ featured: "desc" }, { createdAt: "desc" }], include: { builder: true } }),
+    prisma.property.findMany({ take: 8, orderBy: [{ featured: "desc" }, { createdAt: "desc" }], include: { project: true } }),
+    prisma.launch.findMany({ take: 4, orderBy: [{ launchDate: "desc" }], include: launchInclude }),
+    prisma.launch.findMany({
+      where: { featured: true },
+      take: 4,
+      orderBy: [{ launchDate: "asc" }],
+      include: launchInclude,
+    }),
+    prisma.testimonial.findMany({
+      where: { published: true },
+      orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
+    }),
+  ]);
 
   const avgRating =
     testimonials.length > 0

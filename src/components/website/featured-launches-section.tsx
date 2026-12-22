@@ -20,7 +20,6 @@ import {
   Check,
   FileDown,
 } from "lucide-react";
-import { PLACEHOLDER_LAUNCHES } from "@/lib/website/constants";
 import { cn } from "@/lib/utils";
 
 export type FeaturedLaunch = {
@@ -293,41 +292,37 @@ export function FeaturedLaunchesSection({ launches, header }: FeaturedLaunchesSe
   const [isPlaying, setIsPlaying] = useState(true);
   const touchStartX = useRef<number | null>(null);
 
-  const items = Array.from({ length: 4 }, (_, i) => {
-    const l = launches[i];
-    const ph = PLACEHOLDER_LAUNCHES[i];
-    if (l) {
-      return {
-        id: l.id,
-        slug: l.slug ?? ("slug" in ph ? ph.slug : slugFromName(l.name)),
-        name: l.name,
-        builder: l.builder ?? ph.builder,
-        location: l.location || ph.location,
-        city: l.city,
-        priceFrom: l.priceFrom ?? ph.priceFrom,
-        priceTo: l.priceTo ?? ph.priceTo,
-        bhk: l.bhk ?? ph.bhk,
-        possession: l.possession ?? ph.possession,
-        offer: l.offer ?? ph.offer,
-        image: l.image ?? ph.image,
-      };
-    }
-    return { ...ph, slug: ph.slug };
-  });
+  const items = launches.slice(0, 4).map((l) => ({
+    id: l.id,
+    slug: l.slug ?? slugFromName(l.name),
+    name: l.name,
+    builder: l.builder || "Triyards Partner",
+    location: l.location,
+    city: l.city,
+    priceFrom: l.priceFrom ?? null,
+    priceTo: l.priceTo ?? null,
+    bhk: l.bhk ?? null,
+    possession: l.possession ?? null,
+    offer: l.offer ?? "",
+    image: l.image ?? null,
+  }));
 
   const total = items.length;
-  const current = items[idx] ?? items[0];
+  const safeIdx = total > 0 ? idx % total : 0;
+  const current = items[safeIdx];
 
-  const go = (dir: -1 | 1) =>
+  const go = (dir: -1 | 1) => {
+    if (total === 0) return;
     setSlideState(([prev]) => [(prev + dir + total) % total, dir]);
+  };
 
   const selectIndex = (nextIdx: number) => {
-    if (nextIdx === idx) return;
-    setSlideState([nextIdx, nextIdx > idx ? 1 : -1]);
+    if (nextIdx === safeIdx || total === 0) return;
+    setSlideState([nextIdx, nextIdx > safeIdx ? 1 : -1]);
   };
 
   useEffect(() => {
-    if (!isPlaying || isHovered) return;
+    if (!isPlaying || isHovered || total <= 1) return;
     const interval = setInterval(() => {
       setSlideState(([prev]) => [(prev + 1) % total, 1]);
     }, AUTO_SLIDE_MS);
@@ -352,6 +347,14 @@ export function FeaturedLaunchesSection({ launches, header }: FeaturedLaunchesSe
       <div className="relative w-full px-4 sm:px-6 lg:px-12">
         {header}
 
+        {!current ? (
+          <div className="mt-6 rounded-3xl border border-dashed border-[#d9d2ff] bg-white p-10 text-center">
+            <p className="text-sm font-bold text-[#151236]">No featured spotlight launches in database yet.</p>
+            <p className="mt-1 text-xs text-[#5f5d7a]">
+              Mark a launch as Featured in CRM or run <code className="rounded bg-[#f3f1ff] px-1.5 py-0.5 font-semibold text-[#5b45ff]">npm run db:seed</code>.
+            </p>
+          </div>
+        ) : (
         <div
           className="relative mt-5 sm:mt-7"
           onMouseEnter={() => setIsHovered(true)}
@@ -386,7 +389,7 @@ export function FeaturedLaunchesSection({ launches, header }: FeaturedLaunchesSe
                 exit={{ opacity: 0, x: -direction * 56 }}
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               >
-                <FeaturedCard launch={current} slideNumber={idx + 1} total={total} />
+                <FeaturedCard launch={current} slideNumber={safeIdx + 1} total={total} />
               </motion.div>
             </AnimatePresence>
           </div>
@@ -394,7 +397,7 @@ export function FeaturedLaunchesSection({ launches, header }: FeaturedLaunchesSe
           {/* Bottom 4-Thumbnail Switcher Strip */}
           <div className="mt-5 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
             {items.map((item, i) => {
-              const active = i === idx;
+              const active = i === safeIdx;
               return (
                 <button
                   key={item.id}
@@ -408,9 +411,9 @@ export function FeaturedLaunchesSection({ launches, header }: FeaturedLaunchesSe
                   )}
                 >
                   {/* Animated bottom progress bar for active auto-slide */}
-                  {active && isPlaying && !isHovered && (
+                  {active && isPlaying && !isHovered && total > 1 && (
                     <motion.div
-                      key={`prog-${idx}`}
+                      key={`prog-${safeIdx}`}
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
                       transition={{ duration: AUTO_SLIDE_MS / 1000, ease: "linear" }}
@@ -466,7 +469,7 @@ export function FeaturedLaunchesSection({ launches, header }: FeaturedLaunchesSe
                   aria-label={`Go to launch ${i + 1}`}
                   className={cn(
                     "h-2 rounded-full transition-all",
-                    i === idx ? "w-7 bg-[#5b45ff]" : "w-2 bg-slate-300 hover:bg-[#5b45ff]/50"
+                    i === safeIdx ? "w-7 bg-[#5b45ff]" : "w-2 bg-slate-300 hover:bg-[#5b45ff]/50"
                   )}
                 />
               ))}
@@ -492,6 +495,7 @@ export function FeaturedLaunchesSection({ launches, header }: FeaturedLaunchesSe
             </div>
           </div>
         </div>
+        )}
       </div>
     </section>
   );

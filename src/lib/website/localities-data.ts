@@ -1,5 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import { PLACEHOLDER_LAUNCHES } from "@/lib/website/constants";
 
 export interface LocalityAmenity {
   name: string;
@@ -444,86 +443,65 @@ export async function getLocalityPageData(slug: string): Promise<{
     buildDynamicFallbackProfile(normalizedSlug);
 
   // Query live DB projects & launches matching the locality or city
-  let dbCards: LocalityProjectCard[] = [];
-  try {
-    const [dbProjects, dbLaunches] = await Promise.all([
-      prisma.project.findMany({
-        where: {
-          OR: [
-            { location: { contains: matched.name } },
-            { city: { contains: matched.city } },
-            { name: { contains: matched.name } },
-          ],
-        },
-        orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
-        take: 4,
-      }),
-      prisma.launch.findMany({
-        where: {
-          OR: [
-            { location: { contains: matched.name } },
-            { city: { contains: matched.city } },
-          ],
-        },
-        orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
-        take: 4,
-      }),
-    ]);
+  const [dbProjects, dbLaunches] = await Promise.all([
+    prisma.project.findMany({
+      where: {
+        OR: [
+          { location: { contains: matched.name } },
+          { city: { contains: matched.city } },
+          { name: { contains: matched.name } },
+        ],
+      },
+      orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+      take: 4,
+    }),
+    prisma.launch.findMany({
+      where: {
+        OR: [
+          { location: { contains: matched.name } },
+          { city: { contains: matched.city } },
+        ],
+      },
+      orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+      take: 4,
+    }),
+  ]);
 
-    const fromLaunches: LocalityProjectCard[] = dbLaunches.map((l) => ({
-      id: l.id,
-      slug: l.slug,
-      name: l.name,
-      location: l.location,
-      city: l.city,
-      bhk: l.bhk || "2 & 3 BHK Apartments",
-      priceFrom: l.priceFrom ? Number(l.priceFrom) : null,
-      priceTo: l.priceTo ? Number(l.priceTo) : null,
-      image:
-        l.image ||
-        "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=900&q=80",
-      href: `/launches/${l.slug}`,
-    }));
-
-    const fromProjects: LocalityProjectCard[] = dbProjects.map((p) => ({
-      id: p.id,
-      slug: p.slug,
-      name: p.name,
-      location: p.location,
-      city: p.city,
-      bhk: p.totalUnits ? `${p.totalUnits} Units` : "2, 3 & 4 BHK Residences",
-      priceFrom: p.priceFrom ? Number(p.priceFrom) : null,
-      priceTo: p.priceTo ? Number(p.priceTo) : null,
-      image:
-        p.image ||
-        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80",
-      href: `/projects?search=${encodeURIComponent(p.name)}`,
-    }));
-
-    dbCards = [...fromLaunches, ...fromProjects].slice(0, 4);
-  } catch {
-    // Graceful fallback if DB is temporarily unavailable
-  }
-
-  // Pad to 4 cards cleanly with curated regional showcase projects so UI stays balanced
-  const curatedFallback: LocalityProjectCard[] = PLACEHOLDER_LAUNCHES.map((ph, i) => ({
-    id: `loc-${matched.slug}-${i}`,
-    slug: ph.slug,
-    name: ph.name,
-    location: i === 0 ? matched.name : ph.location,
-    city: matched.city,
-    bhk: ph.bhk || "2 & 3 BHK Apartments",
-    priceFrom: ph.priceFrom,
-    priceTo: ph.priceTo ?? null,
-    image: ph.image,
-    href: `/launches/${ph.slug}`,
+  const fromLaunches: LocalityProjectCard[] = dbLaunches.map((l) => ({
+    id: l.id,
+    slug: l.slug,
+    name: l.name,
+    location: l.location,
+    city: l.city,
+    bhk: l.bhk || "2 & 3 BHK Apartments",
+    priceFrom: l.priceFrom ? Number(l.priceFrom) : null,
+    priceTo: l.priceTo ? Number(l.priceTo) : null,
+    image:
+      l.image ||
+      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=900&q=80",
+    href: `/launches/${l.slug}`,
   }));
 
-  const projects = [...dbCards, ...curatedFallback].slice(0, 4);
+  const fromProjects: LocalityProjectCard[] = dbProjects.map((p) => ({
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    location: p.location,
+    city: p.city,
+    bhk: p.totalUnits ? `${p.totalUnits} Units` : "2, 3 & 4 BHK Residences",
+    priceFrom: p.priceFrom ? Number(p.priceFrom) : null,
+    priceTo: p.priceTo ? Number(p.priceTo) : null,
+    image:
+      p.image ||
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80",
+    href: `/projects?search=${encodeURIComponent(p.name)}`,
+  }));
+
+  const dbCards = [...fromLaunches, ...fromProjects].slice(0, 4);
 
   return {
     profile: matched,
-    projects,
+    projects: dbCards,
     allLocalities: LOCALITIES_CATALOG,
   };
 }

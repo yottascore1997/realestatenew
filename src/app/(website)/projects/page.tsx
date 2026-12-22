@@ -14,24 +14,18 @@ export default async function ProjectsPage({
   searchParams: { search?: string };
 }) {
   const citySearch = searchParams.search?.trim();
-  let projects: ProjectWithBuilder[] = [];
-
-  try {
-    projects = await prisma.project.findMany({
-      where: citySearch
-        ? {
-            OR: [
-              { city: { contains: citySearch } },
-              { location: { contains: citySearch } },
-            ],
-          }
-        : undefined,
-      orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
-      include: { builder: true, _count: { select: { properties: true } } },
-    });
-  } catch {
-    // DB unavailable or schema not migrated — render empty state
-  }
+  const projects: ProjectWithBuilder[] = await prisma.project.findMany({
+    where: citySearch
+      ? {
+          OR: [
+            { city: { contains: citySearch } },
+            { location: { contains: citySearch } },
+          ],
+        }
+      : undefined,
+    orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+    include: { builder: true, _count: { select: { properties: true } } },
+  });
 
   return (
     <div className="py-12">

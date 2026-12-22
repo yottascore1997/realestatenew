@@ -2,10 +2,7 @@ import { notFound } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { PropertyDetailContent } from "@/components/website/property-detail-content";
-import {
-  buildPropertyDetail,
-  getFallbackProperty,
-} from "@/lib/website/property-detail-data";
+import { buildPropertyDetail } from "@/lib/website/property-detail-data";
 
 export const dynamic = "force-dynamic";
 
@@ -64,25 +61,16 @@ export default async function PropertyDetailPage({
 }: {
   params: { slug: string };
 }) {
-  let property = null;
+  const row = await prisma.property.findUnique({
+    where: { slug: params.slug },
+    include: { project: true, agent: true },
+  });
 
-  try {
-    const row = await prisma.property.findUnique({
-      where: { slug: params.slug },
-      include: { project: true, agent: true },
-    });
-    if (row) property = serializeProperty(row);
-  } catch {
-    // DB unavailable
-  }
-
-  if (!property) {
-    property = getFallbackProperty(params.slug);
-  }
-
-  if (!property) {
+  if (!row) {
     notFound();
   }
+
+  const property = serializeProperty(row);
 
   return <PropertyDetailContent property={property} />;
 }

@@ -1,11 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   ChevronLeft, ChevronRight, Star, Quote, MapPin, Sparkles,
 } from "lucide-react";
-import { TESTIMONIALS as FALLBACK_TESTIMONIALS } from "@/lib/website/constants";
 import { cn } from "@/lib/utils";
 
 export type TestimonialItem = {
@@ -34,21 +33,6 @@ const DEFAULT_AVATARS = [
   "https://i.pravatar.cc/120?img=28",
 ];
 
-function normalizeTestimonials(items: TestimonialItem[]): TestimonialItem[] {
-  if (items.length > 0) return items;
-  return FALLBACK_TESTIMONIALS.map((t, i) => ({
-    id: `fallback-${i}`,
-    name: t.name,
-    role: t.role ?? "Homeowner",
-    city: t.city,
-    text: t.text,
-    rating: t.rating,
-    image: t.image ?? DEFAULT_IMAGES[i % DEFAULT_IMAGES.length],
-    avatar: t.avatar ?? DEFAULT_AVATARS[i % DEFAULT_AVATARS.length],
-    featured: i === 1,
-  }));
-}
-
 type TestimonialsSectionProps = {
   testimonials?: TestimonialItem[];
   reviewCount?: number;
@@ -60,11 +44,32 @@ export function TestimonialsSection({
   reviewCount,
   avgRating = 4.8,
 }: TestimonialsSectionProps) {
-  const items = useMemo(() => normalizeTestimonials(testimonials), [testimonials]);
+  const items = testimonials;
   const [start, setStart] = useState(0);
 
-  const visible = [0, 1, 2].map((o) => items[(start + o) % items.length]);
-  const totalReviews = reviewCount ?? Math.max(items.length * 800, 2500);
+  if (items.length === 0) {
+    return (
+      <section className="relative overflow-hidden border-t border-[#e3deff] bg-[#f3f1ff] py-10 sm:py-12">
+        <div className="w-full px-4 text-center sm:px-6 lg:px-10">
+          <p className="eyebrow-orange justify-center">
+            <Sparkles className="h-3.5 w-3.5" /> Testimonials
+          </p>
+          <h2 className="website-section-title mx-auto mt-2 max-w-2xl">
+            Trusted by Thousands,{" "}
+            <span className="website-section-title-accent">Loved for Our Service</span>
+          </h2>
+          <p className="mt-4 text-sm text-[#64627f]">
+            No published testimonials in database yet. Publish client reviews in CRM or run{" "}
+            <code className="rounded bg-white px-1.5 py-0.5 text-xs font-semibold text-[#5b45ff]">npm run db:seed</code>.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  const visibleCount = Math.min(3, items.length);
+  const visible = Array.from({ length: visibleCount }, (_, o) => items[(start + o) % items.length]);
+  const totalReviews = reviewCount ?? items.length;
   const displayRating = avgRating.toFixed(1);
 
   const go = (dir: -1 | 1) => setStart((s) => (s + dir + items.length) % items.length);

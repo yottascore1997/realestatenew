@@ -8,16 +8,10 @@ export const dynamic = "force-dynamic";
 type LaunchWithProject = Prisma.LaunchGetPayload<{ include: { project: true } }>;
 
 export default async function LaunchesPage() {
-  let launches: LaunchWithProject[] = [];
-
-  try {
-    launches = await prisma.launch.findMany({
-      orderBy: [{ featured: "desc" }, { launchDate: "asc" }],
-      include: { project: true },
-    });
-  } catch {
-    // DB unavailable or schema not migrated — render empty state
-  }
+  const launches: LaunchWithProject[] = await prisma.launch.findMany({
+    orderBy: [{ featured: "desc" }, { launchDate: "asc" }],
+    include: { project: true },
+  });
 
   return (
     <div className="py-12">

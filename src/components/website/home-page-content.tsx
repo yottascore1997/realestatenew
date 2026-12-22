@@ -14,7 +14,7 @@ import {
 import { HeroSection } from "@/components/website/hero-section";
 import { DiscoveryHubSection } from "@/components/website/discovery-hub-section";
 import { SiteVisitModal } from "@/components/triyards-scroll/site-visit-modal";
-import { PLACEHOLDER_LAUNCHES, BRAND_PHONE } from "@/lib/website/constants";
+import { BRAND_PHONE } from "@/lib/website/constants";
 import { formatINR } from "@/lib/utils";
 import { ExploreCitiesSection } from "@/components/website/explore-cities-section";
 import { FeaturedLaunchesSection } from "@/components/website/featured-launches-section";
@@ -104,24 +104,17 @@ export function HomePageContent({
   reviewCount,
   avgRating,
 }: HomePageContentProps) {
-  const displayLaunches = Array.from({ length: 4 }, (_, i) => {
-    const l = launches[i];
-    const ph = PLACEHOLDER_LAUNCHES[i];
-    if (l) {
-      return {
-        id: l.id,
-        slug: l.slug ?? ("slug" in ph ? ph.slug : slugFromName(l.name)),
-        name: l.name,
-        location: l.location || ph.location,
-        city: l.city,
-        priceFrom: l.priceFrom ?? ph.priceFrom,
-        bhk: l.bhk ?? ph.bhk,
-        possession: l.possession ?? ph.possession,
-        image: l.image ?? ph.image,
-      };
-    }
-    return { ...ph, slug: ph.slug };
-  });
+  const displayLaunches = launches.slice(0, 4).map((l) => ({
+    id: l.id,
+    slug: l.slug ?? slugFromName(l.name),
+    name: l.name,
+    location: l.location,
+    city: l.city,
+    priceFrom: l.priceFrom ?? null,
+    bhk: l.bhk ?? null,
+    possession: l.possession ?? null,
+    image: l.image ?? null,
+  }));
 
   const [siteVisitOpen, setSiteVisitOpen] = useState(false);
 
@@ -157,8 +150,16 @@ export function HomePageContent({
             />
           </motion.div>
 
-          <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-2 snap-x snap-mandatory scrollbar-hide sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
-            {displayLaunches.map((l, i) => {
+          {displayLaunches.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#c7beff] bg-white/80 p-10 text-center">
+              <p className="text-sm font-bold text-[#151236]">No launches found in database.</p>
+              <p className="mt-1 text-xs text-[#5f5d7a]">
+                Add launches in CRM or run <code className="rounded bg-[#f3f1ff] px-1.5 py-0.5 font-semibold text-[#5b45ff]">npm run db:seed</code> to populate listings.
+              </p>
+            </div>
+          ) : (
+            <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-2 snap-x snap-mandatory scrollbar-hide sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
+              {displayLaunches.map((l, i) => {
               const badgeStyle =
                 i === 0
                   ? "bg-[#5b45ff] text-white"
@@ -240,7 +241,8 @@ export function HomePageContent({
                 </motion.div>
               );
             })}
-          </div>
+            </div>
+          )}
         </div>
       </section>
 

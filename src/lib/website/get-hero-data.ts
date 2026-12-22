@@ -11,8 +11,6 @@ export type HeroSearchData = {
   };
 };
 
-const FALLBACK_CITIES = ["Mumbai", "Pune", "Bangalore", "Delhi", "Hyderabad", "Gurgaon", "Noida", "Chennai"];
-
 const TYPE_LABELS: Record<string, string> = {
   APARTMENT: "Apartment",
   VILLA: "Villa",
@@ -23,72 +21,48 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 export async function getHeroSearchData(): Promise<HeroSearchData> {
-  try {
-    const [propertyCities, projectCities, propertyCount, projectCount, launchCount, typeGroups] =
-      await Promise.all([
-        prisma.property.findMany({ select: { city: true }, distinct: ["city"], where: { city: { not: "" } } }),
-        prisma.project.findMany({ select: { city: true }, distinct: ["city"], where: { city: { not: "" } } }),
-        prisma.property.count(),
-        prisma.project.count(),
-        prisma.launch.count(),
-        prisma.property.groupBy({ by: ["type"], _count: { type: true } }),
-      ]);
+  const [propertyCities, projectCities, propertyCount, projectCount, launchCount, typeGroups] =
+    await Promise.all([
+      prisma.property.findMany({ select: { city: true }, distinct: ["city"], where: { city: { not: "" } } }),
+      prisma.project.findMany({ select: { city: true }, distinct: ["city"], where: { city: { not: "" } } }),
+      prisma.property.count(),
+      prisma.project.count(),
+      prisma.launch.count(),
+      prisma.property.groupBy({ by: ["type"], _count: { type: true } }),
+    ]);
 
-    const citySet = new Set<string>();
-    [...propertyCities, ...projectCities].forEach(({ city }) => {
-      if (city?.trim()) citySet.add(city.trim());
-    });
+  const citySet = new Set<string>();
+  [...propertyCities, ...projectCities].forEach(({ city }) => {
+    if (city?.trim()) citySet.add(city.trim());
+  });
 
-    const cities = Array.from(citySet).sort((a, b) => a.localeCompare(b));
-    const finalCities = cities.length > 0 ? cities : FALLBACK_CITIES;
+  const cities = Array.from(citySet).sort((a, b) => a.localeCompare(b));
 
-    const propertyTypes: HeroSearchData["propertyTypes"] = typeGroups
-      .map(({ type, _count }) => ({
-        value: type,
-        label: TYPE_LABELS[type] ?? type,
-        count: _count.type,
-      }))
-      .sort((a, b) => b.count - a.count);
+  const propertyTypes: HeroSearchData["propertyTypes"] = typeGroups
+    .map(({ type, _count }) => ({
+      value: type,
+      label: TYPE_LABELS[type] ?? type,
+      count: _count.type,
+    }))
+    .sort((a, b) => b.count - a.count);
 
-    if (propertyTypes.length === 0) {
-      Object.entries(TYPE_LABELS).slice(0, 4).forEach(([value, label]) => {
-        propertyTypes.push({ value, label, count: 0 });
-      });
-    }
-
-    return {
-      cities: finalCities,
-      propertyTypes,
-      stats: {
-        propertyCount,
-        projectCount,
-        launchCount,
-        cityCount: finalCities.length,
-      },
-    };
-  } catch {
-    return {
-      cities: FALLBACK_CITIES,
-      propertyTypes: [
-        { value: "APARTMENT", label: "Apartment", count: 0 },
-        { value: "VILLA", label: "Villa", count: 0 },
-        { value: "LAND", label: "Plot / Land", count: 0 },
-        { value: "COMMERCIAL", label: "Commercial", count: 0 },
-      ],
-      stats: {
-        propertyCount: 0,
-        projectCount: 0,
-        launchCount: 0,
-        cityCount: FALLBACK_CITIES.length,
-      },
-    };
-  }
+  return {
+    cities,
+    propertyTypes,
+    stats: {
+      propertyCount,
+      projectCount,
+      launchCount,
+      cityCount: cities.length,
+    },
+  };
 }
 
 export const HERO_BUDGET_OPTIONS = [
-  { value: "", label: "Any Budget", minPrice: null as number | null, maxPrice: null as number | null },
-  { value: "under-50", label: "Under ₹50 Lakh", minPrice: null, maxPrice: 5000000 },
-  { value: "50-100", label: "₹50L – ₹1 Cr", minPrice: 5000000, maxPrice: 10000000 },
-  { value: "100-200", label: "₹1 Cr – ₹2 Cr", minPrice: 10000000, maxPrice: 20000000 },
-  { value: "200-plus", label: "Above ₹2 Cr", minPrice: 20000000, maxPrice: null },
+  { value: "", label: "Any Budget", minPrice: null, maxPrice: null },
+  { value: "under-50l", label: "Under ₹50 L", minPrice: 0, maxPrice: 5000000 },
+  { value: "50l-1cr", label: "₹50 L – ₹1 Cr", minPrice: 5000000, maxPrice: 10000000 },
+  { value: "1cr-2cr", label: "₹1 Cr – ₹2 Cr", minPrice: 10000000, maxPrice: 20000000 },
+  { value: "2cr-5cr", label: "₹2 Cr – ₹5 Cr", minPrice: 20000000, maxPrice: 50000000 },
+  { value: "5cr-plus", label: "₹5 Cr+", minPrice: 50000000, maxPrice: null },
 ] as const;
