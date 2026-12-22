@@ -133,7 +133,8 @@ export default function WhatsAppReportsPage() {
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-[#e3deff] bg-white shadow-sm">
-        <table className="w-full text-left text-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] text-left text-sm">
           <thead className="border-b border-[#e3deff] bg-[#f8f7ff] text-[11px] font-extrabold uppercase tracking-wider text-[#4f4b6e]">
             <tr>
               <th className="px-5 py-3">Campaign</th>
@@ -163,6 +164,7 @@ export default function WhatsAppReportsPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

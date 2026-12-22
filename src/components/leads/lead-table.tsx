@@ -295,7 +295,152 @@ export function LeadTable({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[#e3deff] bg-white shadow-sm">
-      <div className="overflow-x-auto">
+      {/* Mobile Touch Cards (< md) */}
+      <div className="divide-y divide-[#f0edff] md:hidden">
+        {leads.map((lead) => {
+          const statusCfg = getStatusConfig(lead.status);
+          const tempCfg = getTemperatureConfig(lead.temperature);
+          const isCalling = callingLeadId === lead.id;
+          const initials = lead.fullName
+            .split(" ")
+            .map((n) => n[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase();
+          const titleText =
+            lead.trackingProject ||
+            lead.projectName ||
+            lead.bhk ||
+            "Property Enquiry";
+          const locationText =
+            lead.trackingLocation || lead.preferredLocation || lead.city;
+
+          return (
+            <div key={lead.id} className="space-y-3 p-3.5">
+              {/* Top Row: Buyer Info + Quick Drawer */}
+              <div className="flex items-start justify-between gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => onOpenLead?.(lead)}
+                  className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5b45ff] to-[#4338ca] text-xs font-extrabold text-white shadow-sm">
+                    {initials || "LD"}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate text-sm font-extrabold text-[#151236]">
+                        {lead.fullName}
+                      </span>
+                      <span className="shrink-0 text-xs">{tempCfg.icon}</span>
+                    </div>
+                    <p className="text-xs font-semibold text-[#5f5d7a] tabular-nums">
+                      {lead.mobile} · {getSourceLabel(lead.source)}
+                    </p>
+                  </div>
+                </button>
+                {onOpenLead && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenLead(lead)}
+                    title="Quick Edit"
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#e3deff] bg-[#f8f7ff] text-[#5b45ff]"
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {/* Project + Budget Summary */}
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#5f5d7a]">
+                <span className="rounded-md bg-[#f3f1ff] px-2 py-0.5 font-bold text-[#151236]">
+                  {titleText}
+                </span>
+                {lead.budget && (
+                  <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-extrabold text-emerald-700">
+                    {lead.budget}
+                  </span>
+                )}
+                {locationText && <span>· {locationText}</span>}
+              </div>
+
+              {/* Stage + Follow-up Controls */}
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={lead.status}
+                  onChange={(e) =>
+                    onStatusChangeRequest(lead.id, e.target.value, lead)
+                  }
+                  aria-label={`Stage for ${lead.fullName}`}
+                  className={cn(
+                    "flex-1 cursor-pointer rounded-xl border px-2.5 py-1.5 text-xs font-bold focus:outline-none",
+                    statusCfg.bgLight,
+                    statusCfg.textColor,
+                    statusCfg.border
+                  )}
+                >
+                  {LEAD_PIPELINE.map((s) => (
+                    <option key={s.key} value={s.key}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+                <FollowUpCell lead={lead} onChange={onFollowUpChange} />
+              </div>
+
+              {/* Quick Note */}
+              <RemarkCell
+                initial={lead.lastStatusRemark || lead.notes}
+                onSave={(remark) => onRemarkSave(lead.id, remark)}
+              />
+
+              {/* 1-Tap Mobile Action Bar */}
+              <div className="grid grid-cols-4 gap-1.5 pt-0.5">
+                <a
+                  href={`tel:${lead.mobile}`}
+                  className="inline-flex items-center justify-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 py-2 text-[11px] font-bold text-emerald-700"
+                >
+                  <Phone className="h-3.5 w-3.5" /> Call
+                </a>
+                <a
+                  href={whatsappHref(lead)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-1 rounded-xl border border-emerald-200 bg-white py-2 text-[11px] font-bold text-emerald-600"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" /> WA
+                </a>
+                {onAiCall ? (
+                  <button
+                    type="button"
+                    disabled={isCalling}
+                    onClick={() => onAiCall(lead)}
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#d9d2ff] bg-[#f3f1ff] py-2 text-[11px] font-bold text-[#5b45ff] disabled:opacity-60"
+                  >
+                    {isCalling ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Bot className="h-3.5 w-3.5" />
+                    )}
+                    AI
+                  </button>
+                ) : (
+                  <span />
+                )}
+                <Link
+                  href={`/crm/leads/${lead.id}`}
+                  className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#e3deff] bg-white py-2 text-[11px] font-bold text-[#151236]"
+                >
+                  <Eye className="h-3.5 w-3.5" /> 360°
+                </Link>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table (>= md) */}
+      <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-[#e3deff] bg-[#f8f7ff] text-[11px] font-extrabold uppercase tracking-wider text-[#5f5d7a]">
@@ -494,7 +639,7 @@ export function LeadTable({
       </div>
 
       {/* Pagination */}
-      <div className="flex items-center justify-between border-t border-[#e3deff] bg-[#f8f7ff] px-4 py-2.5 text-xs font-semibold text-[#5f5d7a]">
+      <div className="flex flex-col items-center justify-between gap-2 border-t border-[#e3deff] bg-[#f8f7ff] px-4 py-2.5 text-xs font-semibold text-[#5f5d7a] sm:flex-row">
         <span>
           Showing {(page - 1) * limit + 1}–{Math.min(page * limit, total)} of {total} leads
         </span>

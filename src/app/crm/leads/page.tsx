@@ -322,7 +322,7 @@ export default function LeadsPage() {
       {toast && (
         <div
           className={cn(
-            "fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-xl",
+            "fixed bottom-20 right-3 z-50 flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-xl lg:bottom-5 lg:right-5",
             toast.type === "ok"
               ? "bg-[#151236] text-white"
               : "bg-rose-600 text-white"
@@ -417,7 +417,7 @@ export default function LeadsPage() {
       {/* Unified Filter & Stage Tab Strip */}
       <div className="space-y-2.5 rounded-2xl border border-[#e3deff] bg-white p-3 shadow-sm">
         {/* Stage Quick Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:pb-0">
           {QUICK_STAGE_TABS.map((tab) => {
             const active = statusFilter === tab.key;
             const count =
@@ -431,7 +431,7 @@ export default function LeadsPage() {
                   setPage(1);
                 }}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-all",
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-all",
                   active
                     ? "border-[#5b45ff] bg-[#5b45ff] text-white shadow-sm"
                     : "border-[#e3deff] bg-[#f8f7ff] text-[#151236] hover:border-[#5b45ff]/50"
@@ -457,7 +457,7 @@ export default function LeadsPage() {
 
         {/* Single Search + Intent + More Filters Row */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[220px] flex-1">
+          <div className="relative min-w-[180px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8c89a6]" />
             <input
               type="text"

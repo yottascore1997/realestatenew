@@ -61,7 +61,7 @@ export default function WhatsAppLayout({ children }: { children: React.ReactNode
       </div>
 
       {/* Aligned Tab Navigation */}
-      <nav className="flex flex-wrap gap-1.5 overflow-x-auto rounded-2xl border border-[#e3deff] bg-white p-2 shadow-sm">
+      <nav className="flex flex-nowrap gap-1.5 overflow-x-auto rounded-2xl border border-[#e3deff] bg-white p-2 shadow-sm sm:flex-wrap">
         {WHATSAPP_NAV.map((item) => {
           const Icon = ICONS[item.icon as keyof typeof ICONS];
           const active =

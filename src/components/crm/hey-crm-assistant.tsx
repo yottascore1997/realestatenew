@@ -404,7 +404,7 @@ export function HeyCrmAssistant() {
   return (
     <>
       {open && (
-        <div className="fixed bottom-20 right-4 z-50 flex w-[min(94vw,430px)] flex-col overflow-hidden rounded-3xl border border-[#d9d2ff] bg-white shadow-2xl shadow-[#151236]/20 sm:right-6">
+        <div className="fixed bottom-36 right-3 z-50 flex w-[calc(100vw-24px)] max-w-[430px] flex-col overflow-hidden rounded-3xl border border-[#d9d2ff] bg-white shadow-2xl shadow-[#151236]/20 sm:right-6 lg:bottom-20">
           {/* Header */}
           <div className="bg-gradient-to-r from-[#151236] via-[#261f66] to-[#4338ca] px-4 py-3 text-white">
             <div className="flex items-center justify-between gap-2">
@@ -795,7 +795,7 @@ export function HeyCrmAssistant() {
         }}
         title="Hey CRM Voice Assistant (Ctrl+Space)"
         className={cn(
-          "fixed bottom-5 right-4 z-50 flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-extrabold shadow-xl transition-all sm:right-6",
+          "fixed bottom-20 right-3 z-50 flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-extrabold shadow-xl transition-all sm:right-6 lg:bottom-5 lg:px-4 lg:py-2.5",
           listening
             ? "border-emerald-300 bg-gradient-to-r from-[#5b45ff] to-emerald-500 text-white ring-4 ring-emerald-400/30"
             : "border-[#d9d2ff] bg-gradient-to-r from-[#151236] via-[#2b2272] to-[#5b45ff] text-white hover:scale-[1.03]"

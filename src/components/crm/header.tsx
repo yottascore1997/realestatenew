@@ -54,7 +54,7 @@ export function Header({ title, onMenuClick }: HeaderProps) {
   const avatar = user?.avatar || `https://i.pravatar.cc/150?u=${user?.email ?? "user"}`;
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[#e3deff] bg-white/95 px-4 backdrop-blur-xl sm:h-16 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[#e3deff] bg-white/95 px-3 backdrop-blur-xl sm:h-16 sm:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
         <button
           type="button"
@@ -90,7 +90,7 @@ export function Header({ title, onMenuClick }: HeaderProps) {
           <button
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
-            className="ml-1 flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/80 py-1 pl-1 pr-3 transition-colors hover:bg-violet-50"
+            className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50/80 py-1 pl-1 pr-2 transition-colors hover:bg-violet-50 sm:ml-1 sm:gap-2.5 sm:pr-3"
           >
             <img src={avatar} alt={user?.name ?? "User"} className="h-8 w-8 rounded-lg object-cover ring-2 ring-violet-100" />
             <div className="hidden sm:block text-left">

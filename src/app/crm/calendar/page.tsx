@@ -36,18 +36,19 @@ export default function CalendarPage() {
         </Link>
       </div>
 
-      <Card>
-        <div className="mb-3 grid grid-cols-7 gap-2">
+      <Card className="p-3 sm:p-5">
+        <div className="mb-2 grid grid-cols-7 gap-1 sm:mb-3 sm:gap-2">
           {days.map((d) => (
             <div
               key={d}
-              className="rounded-lg bg-[#f8f7ff] py-2 text-center text-xs font-extrabold uppercase tracking-wider text-[#4f4b6e]"
+              className="rounded-lg bg-[#f8f7ff] py-1.5 text-center text-[10px] font-extrabold uppercase tracking-wider text-[#4f4b6e] sm:py-2 sm:text-xs"
             >
-              {d}
+              <span className="sm:hidden">{d.slice(0, 1)}</span>
+              <span className="hidden sm:inline">{d}</span>
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-2">
+        <div className="grid grid-cols-7 gap-1 sm:gap-2">
           {dates.map((date) => {
             const isOverflow = date > 30;
             const display = isOverflow ? date - 30 : date;
@@ -56,7 +57,7 @@ export default function CalendarPage() {
             return (
               <div
                 key={date}
-                className={`flex h-16 items-start justify-between rounded-xl border p-2.5 text-xs font-bold transition ${
+                className={`flex h-11 items-start justify-between rounded-lg border p-1.5 text-[11px] font-bold transition sm:h-16 sm:rounded-xl sm:p-2.5 sm:text-xs ${
                   isToday
                     ? "border-[#5b45ff] bg-gradient-to-br from-[#5b45ff] to-[#4338ca] text-white shadow-md shadow-[#5b45ff]/20"
                     : isOverflow
@@ -66,9 +67,12 @@ export default function CalendarPage() {
               >
                 <span className="tabular-nums">{display}</span>
                 {isToday && (
-                  <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase">
-                    Today
-                  </span>
+                  <>
+                    <span className="hidden rounded-full bg-white/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase sm:inline">
+                      Today
+                    </span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-300 sm:hidden" />
+                  </>
                 )}
               </div>
             );

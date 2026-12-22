@@ -43,7 +43,7 @@ export function LeadKanban({
   };
 
   return (
-    <div className="flex gap-4 overflow-x-auto pb-4">
+    <div className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-4 sm:snap-none sm:gap-4">
       {KANBAN_COLUMNS.map((col) => {
         const leads = columns[col.key] ?? [];
         const cfg = getStatusConfig(col.key);
@@ -51,7 +51,7 @@ export function LeadKanban({
         return (
           <div
             key={col.key}
-            className="min-w-[290px] flex-1"
+            className="min-w-[82vw] flex-1 snap-start sm:min-w-[290px]"
             onDragOver={(e) => {
               e.preventDefault();
               setOver(col.key);

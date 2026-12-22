@@ -69,7 +69,8 @@ export default function ExpensesPage() {
       )}
 
       <Card className="overflow-hidden p-0">
-        <table className="w-full">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px]">
           <thead>
             <tr className="border-b bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
               <th className="px-4 py-3">Expense ID</th>
@@ -106,6 +107,7 @@ export default function ExpensesPage() {
             })}
           </tbody>
         </table>
+        </div>
       </Card>
     </div>
   );

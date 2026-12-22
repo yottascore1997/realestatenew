@@ -70,7 +70,8 @@ export default function PaymentsPage() {
       )}
 
       <Card className="overflow-hidden p-0">
-        <table className="w-full">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px]">
           <thead>
             <tr className="border-b bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
               <th className="px-4 py-3">Receipt No</th>
@@ -100,6 +101,7 @@ export default function PaymentsPage() {
             })}
           </tbody>
         </table>
+        </div>
         {payments.length === 0 && <div className="py-12 text-center text-slate-500">No payments recorded</div>}
       </Card>
     </div>

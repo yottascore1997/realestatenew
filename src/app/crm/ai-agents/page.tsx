@@ -80,7 +80,7 @@ export default function AiAgentsSuitePage() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-[#e3deff] bg-white p-2 shadow-sm">
+      <div className="flex flex-nowrap gap-2 overflow-x-auto rounded-2xl border border-[#e3deff] bg-white p-2 shadow-sm sm:flex-wrap">
         {TABS.map((item) => {
           const Icon = item.icon;
           const active = tab === item.key;
@@ -89,7 +89,7 @@ export default function AiAgentsSuitePage() {
               key={item.key}
               type="button"
               onClick={() => setTab(item.key)}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+              className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
                 active
                   ? "bg-gradient-to-r from-[#5b45ff] to-[#4338ca] text-white shadow-sm"
                   : "text-[#5f5d7a] hover:bg-[#f3f1ff] hover:text-[#151236]"

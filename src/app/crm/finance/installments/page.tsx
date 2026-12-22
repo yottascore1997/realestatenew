@@ -9,7 +9,8 @@ export default function InstallmentsPage() {
   useEffect(() => { fetch("/api/finance/reports").then((r) => r.json()).then((d) => setItems(d.installments ?? [])); }, []);
   return (
     <Card className="overflow-hidden p-0">
-      <table className="w-full text-sm">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[680px] text-sm">
         <thead><tr className="border-b bg-slate-50 text-left text-xs uppercase text-slate-500">
           <th className="px-4 py-3">Booking</th><th className="px-4 py-3">Stage</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Due Date</th><th className="px-4 py-3">Paid</th><th className="px-4 py-3">Status</th>
         </tr></thead>
@@ -29,6 +30,7 @@ export default function InstallmentsPage() {
           })}
         </tbody>
       </table>
+      </div>
     </Card>
   );
 }
