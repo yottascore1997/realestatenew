@@ -141,7 +141,7 @@ export function LeadQuickDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className="fixed inset-0 z-[60] flex justify-end">
       <button
         type="button"
         onClick={onClose}
@@ -149,9 +149,9 @@ export function LeadQuickDrawer({
         className="absolute inset-0 bg-[#151236]/40 backdrop-blur-[2px]"
       />
 
-      <div className="relative flex h-full w-full max-w-md flex-col border-l border-[#e3deff] bg-white shadow-2xl">
+      <div className="relative flex h-[100dvh] max-h-[100dvh] w-full max-w-md flex-col border-l border-[#e3deff] bg-white shadow-2xl">
         {/* Clean Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[#ece9fc] bg-[#faf9ff] px-5 py-4">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#ece9fc] bg-[#faf9ff] px-4 py-3.5 sm:px-5 sm:py-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-extrabold", statusCfg.bgLight, statusCfg.textColor)}>
@@ -189,7 +189,7 @@ export function LeadQuickDrawer({
         </div>
 
         {/* 1-Click Instant Contact Strip */}
-        <div className="grid grid-cols-3 gap-2 border-b border-[#ece9fc] px-5 py-3">
+        <div className="grid shrink-0 grid-cols-3 gap-2 border-b border-[#ece9fc] px-4 py-2.5 sm:px-5 sm:py-3">
           <a
             href={`tel:${lead.mobile}`}
             className="flex items-center justify-center gap-1.5 rounded-xl border border-[#e3deff] bg-white py-2 text-xs font-extrabold text-[#151236] transition hover:border-[#5b45ff] hover:text-[#5b45ff]"
@@ -225,7 +225,7 @@ export function LeadQuickDrawer({
         </div>
 
         {/* Scrollable Quick Edit Form */}
-        <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+        <div className="flex-1 space-y-4 overflow-y-auto px-4 py-3.5 sm:space-y-5 sm:px-5 sm:py-4">
           {/* 1-Click Stage Pills */}
           <div>
             <label className="text-[11px] font-extrabold uppercase tracking-wider text-[#5f5d7a]">
@@ -390,19 +390,19 @@ export function LeadQuickDrawer({
         </div>
 
         {/* Sticky Footer */}
-        <div className="flex items-center justify-between gap-3 border-t border-[#ece9fc] bg-[#faf9ff] px-5 py-3.5">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-[#ece9fc] bg-[#faf9ff] px-4 py-3 sm:px-5 sm:py-3.5">
           <Link
             href={`/crm/leads/${lead.id}`}
             className="inline-flex items-center gap-1 text-xs font-bold text-[#5b45ff] hover:underline"
           >
-            Full 360° Profile <ExternalLink className="h-3.5 w-3.5" />
+            360° Profile <ExternalLink className="h-3.5 w-3.5" />
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-1 items-center justify-end gap-2 sm:flex-none">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-[#e3deff] bg-white px-4 py-2 text-xs font-bold text-[#5f5d7a] hover:text-[#151236]"
+              className="rounded-xl border border-[#e3deff] bg-white px-3.5 py-2 text-xs font-bold text-[#5f5d7a] hover:text-[#151236] sm:px-4"
             >
               Cancel
             </button>
@@ -410,7 +410,7 @@ export function LeadQuickDrawer({
               type="button"
               disabled={saving}
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5b45ff] to-[#4338ca] px-5 py-2 text-xs font-extrabold text-white shadow-md shadow-[#5b45ff]/25 transition hover:brightness-110 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5b45ff] to-[#4338ca] px-4 py-2 text-xs font-extrabold text-white shadow-md shadow-[#5b45ff]/25 transition hover:brightness-110 disabled:opacity-60 sm:px-5"
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
               {saving ? "Saving..." : "Save Update"}

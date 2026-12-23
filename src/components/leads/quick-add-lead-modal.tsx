@@ -82,24 +82,27 @@ export function QuickAddLeadModal({ open, onClose, onCreated }: QuickAddLeadModa
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4">
       <button
         type="button"
         onClick={onClose}
         aria-label="Close modal"
-        className="absolute inset-0 bg-[#151236]/45 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[#151236]/50 backdrop-blur-[2px]"
       />
 
       <form
         onSubmit={handleSubmit}
-        className="relative w-full max-w-lg rounded-3xl border border-[#d9d2ff] bg-white p-6 shadow-2xl"
+        className="relative flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[#d9d2ff] bg-white shadow-2xl sm:rounded-3xl"
       >
-        <div className="flex items-start justify-between gap-3">
+        {/* Pinned Header */}
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#f0edff] px-5 py-4">
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5b45ff]">
               5-Second Capture
             </p>
-            <h2 className="mt-0.5 text-xl font-extrabold text-[#151236]">Quick Add Lead</h2>
+            <h2 className="mt-0.5 text-lg font-extrabold text-[#151236] sm:text-xl">
+              Quick Add Lead
+            </h2>
           </div>
           <button
             type="button"
@@ -110,19 +113,19 @@ export function QuickAddLeadModal({ open, onClose, onCreated }: QuickAddLeadModa
           </button>
         </div>
 
-        {error && (
-          <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
-            {error}
-          </div>
-        )}
+        {/* Scrollable Body */}
+        <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+          {error && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
+              {error}
+            </div>
+          )}
 
-        <div className="mt-4 space-y-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="text-xs font-bold text-[#151236]">Buyer Name *</label>
               <input
                 required
-                autoFocus
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Amit Verma"
@@ -133,6 +136,7 @@ export function QuickAddLeadModal({ open, onClose, onCreated }: QuickAddLeadModa
               <label className="text-xs font-bold text-[#151236]">Mobile *</label>
               <input
                 required
+                type="tel"
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
                 placeholder="e.g. 9876543210"
@@ -219,10 +223,11 @@ export function QuickAddLeadModal({ open, onClose, onCreated }: QuickAddLeadModa
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#f0edff] pt-4">
+        {/* Always-Visible Pinned Footer */}
+        <div className="flex shrink-0 flex-col gap-2.5 border-t border-[#f0edff] bg-[#faf9ff] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
           <Link
             href="/crm/leads/new"
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#5f5d7a] hover:text-[#5b45ff]"
+            className="inline-flex items-center justify-center gap-1 text-xs font-bold text-[#5f5d7a] hover:text-[#5b45ff] sm:justify-start"
           >
             Full Detailed Form <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
@@ -231,14 +236,14 @@ export function QuickAddLeadModal({ open, onClose, onCreated }: QuickAddLeadModa
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-[#e3deff] px-4 py-2 text-xs font-bold text-[#5f5d7a] hover:text-[#151236]"
+              className="flex-1 rounded-xl border border-[#e3deff] bg-white px-4 py-2.5 text-xs font-bold text-[#5f5d7a] hover:text-[#151236] sm:flex-none sm:py-2"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5b45ff] to-[#4338ca] px-5 py-2 text-xs font-extrabold text-white shadow-md shadow-[#5b45ff]/25 transition hover:brightness-110 disabled:opacity-60"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5b45ff] to-[#4338ca] px-5 py-2.5 text-xs font-extrabold text-white shadow-md shadow-[#5b45ff]/25 transition hover:brightness-110 disabled:opacity-60 sm:flex-none sm:py-2"
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-4 w-4" />}
               {saving ? "Saving..." : "Save Lead"}
