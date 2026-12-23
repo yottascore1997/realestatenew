@@ -141,7 +141,7 @@ export function LeadQuickDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex justify-end">
+    <div className="fixed inset-0 z-[70] flex justify-end">
       <button
         type="button"
         onClick={onClose}
@@ -149,7 +149,7 @@ export function LeadQuickDrawer({
         className="absolute inset-0 bg-[#151236]/40 backdrop-blur-[2px]"
       />
 
-      <div className="relative flex h-[100dvh] max-h-[100dvh] w-full max-w-md flex-col border-l border-[#e3deff] bg-white shadow-2xl">
+      <div className="relative flex h-full max-h-[100dvh] w-full max-w-md flex-col border-l border-[#e3deff] bg-white shadow-2xl">
         {/* Clean Header */}
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#ece9fc] bg-[#faf9ff] px-4 py-3.5 sm:px-5 sm:py-4">
           <div className="min-w-0">
@@ -225,7 +225,7 @@ export function LeadQuickDrawer({
         </div>
 
         {/* Scrollable Quick Edit Form */}
-        <div className="flex-1 space-y-4 overflow-y-auto px-4 py-3.5 sm:space-y-5 sm:px-5 sm:py-4">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-3.5 sm:space-y-5 sm:px-5 sm:py-4">
           {/* 1-Click Stage Pills */}
           <div>
             <label className="text-[11px] font-extrabold uppercase tracking-wider text-[#5f5d7a]">
@@ -390,7 +390,7 @@ export function LeadQuickDrawer({
         </div>
 
         {/* Sticky Footer */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-[#ece9fc] bg-[#faf9ff] px-4 py-3 sm:px-5 sm:py-3.5">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-[#ece9fc] bg-[#faf9ff] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-3.5">
           <Link
             href={`/crm/leads/${lead.id}`}
             className="inline-flex items-center gap-1 text-xs font-bold text-[#5b45ff] hover:underline"

@@ -55,9 +55,9 @@ export function LeadStatusModal({
   const isVc = status === "VC_SCHEDULED";
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4">
-      <button type="button" className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} aria-label="Close" />
-      <div className="relative flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-2xl">
+    <div className="fixed inset-0 z-[70] flex items-end justify-center overflow-y-auto sm:items-center sm:p-4">
+      <button type="button" className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} aria-label="Close" />
+      <div className="relative z-10 flex max-h-[82vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl">
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Update Status</p>
@@ -71,7 +71,7 @@ export function LeadStatusModal({
           </button>
         </div>
 
-        <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 py-4">
           <div>
             <label className="text-xs font-semibold text-slate-600">Project</label>
             <input
@@ -124,7 +124,7 @@ export function LeadStatusModal({
           </div>
         </div>
 
-        <div className="flex shrink-0 gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5">
+        <div className="flex shrink-0 gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button type="button" onClick={onClose} className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
             Cancel
           </button>

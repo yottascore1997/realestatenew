@@ -82,25 +82,25 @@ export function QuickAddLeadModal({ open, onClose, onCreated }: QuickAddLeadModa
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-[70] flex items-end justify-center overflow-y-auto bg-[#151236]/55 backdrop-blur-[2px] sm:items-center sm:p-4">
       <button
         type="button"
         onClick={onClose}
         aria-label="Close modal"
-        className="absolute inset-0 bg-[#151236]/50 backdrop-blur-[2px]"
+        className="fixed inset-0 cursor-default"
       />
 
       <form
         onSubmit={handleSubmit}
-        className="relative flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[#d9d2ff] bg-white shadow-2xl sm:rounded-3xl"
+        className="relative z-10 flex max-h-[82vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[#d9d2ff] bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-3xl"
       >
         {/* Pinned Header */}
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#f0edff] px-5 py-4">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#f0edff] px-4 py-3 sm:px-5 sm:py-4">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5b45ff]">
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#5b45ff]">
               5-Second Capture
             </p>
-            <h2 className="mt-0.5 text-lg font-extrabold text-[#151236] sm:text-xl">
+            <h2 className="text-base font-extrabold text-[#151236] sm:text-xl">
               Quick Add Lead
             </h2>
           </div>
@@ -113,15 +113,15 @@ export function QuickAddLeadModal({ open, onClose, onCreated }: QuickAddLeadModa
           </button>
         </div>
 
-        {/* Scrollable Body */}
-        <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+        {/* Scrollable Body (min-h-0 fixes flex shrink on mobile Safari/Chrome) */}
+        <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-4 py-3 sm:space-y-3 sm:px-5 sm:py-4">
           {error && (
             <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
               {error}
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
             <div>
               <label className="text-xs font-bold text-[#151236]">Buyer Name *</label>
               <input
@@ -129,7 +129,7 @@ export function QuickAddLeadModal({ open, onClose, onCreated }: QuickAddLeadModa
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Amit Verma"
-                className="mt-1 h-10 w-full rounded-xl border border-[#e3deff] bg-[#f8f7ff] px-3 text-sm font-semibold text-[#151236] outline-none focus:border-[#5b45ff] focus:bg-white"
+                className="mt-1 h-9 w-full rounded-xl border border-[#e3deff] bg-[#f8f7ff] px-3 text-sm font-semibold text-[#151236] outline-none focus:border-[#5b45ff] focus:bg-white sm:h-10"
               />
             </div>
             <div>
@@ -140,18 +140,18 @@ export function QuickAddLeadModal({ open, onClose, onCreated }: QuickAddLeadModa
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
                 placeholder="e.g. 9876543210"
-                className="mt-1 h-10 w-full rounded-xl border border-[#e3deff] bg-[#f8f7ff] px-3 text-sm font-semibold text-[#151236] outline-none focus:border-[#5b45ff] focus:bg-white"
+                className="mt-1 h-9 w-full rounded-xl border border-[#e3deff] bg-[#f8f7ff] px-3 text-sm font-semibold text-[#151236] outline-none focus:border-[#5b45ff] focus:bg-white sm:h-10"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
             <div>
               <label className="text-xs font-bold text-[#5f5d7a]">City / Area</label>
               <input
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                placeholder="e.g. Pune"
+                placeholder="e.g. Nagpur"
                 className="mt-1 h-9 w-full rounded-xl border border-[#e3deff] bg-[#f8f7ff] px-3 text-xs font-semibold text-[#151236] outline-none focus:border-[#5b45ff] focus:bg-white"
               />
             </div>
@@ -164,7 +164,7 @@ export function QuickAddLeadModal({ open, onClose, onCreated }: QuickAddLeadModa
                 className="mt-1 h-9 w-full rounded-xl border border-[#e3deff] bg-[#f8f7ff] px-3 text-xs font-semibold text-[#151236] outline-none focus:border-[#5b45ff] focus:bg-white"
               />
             </div>
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <label className="text-xs font-bold text-[#5f5d7a]">Requirement</label>
               <input
                 value={bhk}
@@ -175,7 +175,7 @@ export function QuickAddLeadModal({ open, onClose, onCreated }: QuickAddLeadModa
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
             <div>
               <label className="text-xs font-bold text-[#5f5d7a]">Intent</label>
               <div className="mt-1 grid grid-cols-3 gap-1.5">
@@ -185,7 +185,7 @@ export function QuickAddLeadModal({ open, onClose, onCreated }: QuickAddLeadModa
                     type="button"
                     onClick={() => setTemperature(t.key)}
                     className={cn(
-                      "rounded-xl border py-2 text-[11px] font-extrabold transition",
+                      "rounded-xl border py-1.5 text-[11px] font-extrabold transition sm:py-2",
                       temperature === t.key
                         ? "border-[#5b45ff] bg-[#f3f1ff] text-[#4338ca]"
                         : "border-[#e3deff] bg-white text-[#5f5d7a]"
@@ -201,7 +201,7 @@ export function QuickAddLeadModal({ open, onClose, onCreated }: QuickAddLeadModa
               <select
                 value={source}
                 onChange={(e) => setSource(e.target.value)}
-                className="mt-1 h-[38px] w-full rounded-xl border border-[#e3deff] bg-[#f8f7ff] px-3 text-xs font-bold text-[#151236] outline-none focus:border-[#5b45ff]"
+                className="mt-1 h-9 w-full rounded-xl border border-[#e3deff] bg-[#f8f7ff] px-3 text-xs font-bold text-[#151236] outline-none focus:border-[#5b45ff]"
               >
                 {LEAD_SOURCES.map((s) => (
                   <option key={s.key} value={s.key}>
@@ -223,27 +223,27 @@ export function QuickAddLeadModal({ open, onClose, onCreated }: QuickAddLeadModa
           </div>
         </div>
 
-        {/* Always-Visible Pinned Footer */}
-        <div className="flex shrink-0 flex-col gap-2.5 border-t border-[#f0edff] bg-[#faf9ff] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+        {/* Always-Visible Pinned Submit Footer */}
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#f0edff] bg-[#faf9ff] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-3.5">
           <Link
             href="/crm/leads/new"
-            className="inline-flex items-center justify-center gap-1 text-xs font-bold text-[#5f5d7a] hover:text-[#5b45ff] sm:justify-start"
+            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5f5d7a] hover:text-[#5b45ff] sm:text-xs"
           >
-            Full Detailed Form <ArrowUpRight className="h-3.5 w-3.5" />
+            Full Form <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-xl border border-[#e3deff] bg-white px-4 py-2.5 text-xs font-bold text-[#5f5d7a] hover:text-[#151236] sm:flex-none sm:py-2"
+              className="rounded-xl border border-[#e3deff] bg-white px-3.5 py-2 text-xs font-bold text-[#5f5d7a] hover:text-[#151236]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5b45ff] to-[#4338ca] px-5 py-2.5 text-xs font-extrabold text-white shadow-md shadow-[#5b45ff]/25 transition hover:brightness-110 disabled:opacity-60 sm:flex-none sm:py-2"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5b45ff] to-[#4338ca] px-4 py-2 text-xs font-extrabold text-white shadow-md shadow-[#5b45ff]/25 transition hover:brightness-110 disabled:opacity-60 sm:px-5"
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-4 w-4" />}
               {saving ? "Saving..." : "Save Lead"}
